@@ -181,7 +181,6 @@ typedef struct {
 	int32_t ignore_maximize;
 	int32_t ignore_minimize;
 	int32_t no_size_hint;
-	int32_t idleinhibit_when_focus;
 	int32_t vrr_only_fullscreen;
 	int32_t force_render;
 	int32_t max_fps;
@@ -450,10 +449,6 @@ typedef struct {
 	int32_t dwindle_manual_split;
 	float dwindle_split_ratio;
 
-	int32_t hotarea_size;
-	int32_t hotarea_corner;
-	int32_t enable_hotarea;
-	int32_t hotarea_disable_on_fullscreen;
 
 	int32_t overviewgappi;
 	int32_t overviewgappo;
@@ -475,8 +470,6 @@ typedef struct {
 
 	uint32_t axis_bind_apply_timeout;
 	uint32_t focus_on_activate;
-	int32_t idleinhibit_ignore_visible;
-	int32_t idleinhibit_when_fullscreen;
 	int32_t sloppyfocus;
 	int32_t warpcursor;
 	int32_t cursor_open_warp;

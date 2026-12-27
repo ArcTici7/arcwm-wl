@@ -614,14 +614,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->dwindle_manual_split = atoi(value);
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
-	} else if (strcmp(key, "hotarea_size") == 0) {
-		config->hotarea_size = atoi(value);
-	} else if (strcmp(key, "hotarea_corner") == 0) {
-		config->hotarea_corner = atoi(value);
-	} else if (strcmp(key, "enable_hotarea") == 0) {
-		config->enable_hotarea = atoi(value);
-	} else if (strcmp(key, "hotarea_disable_on_fullscreen") == 0) {
-		config->hotarea_disable_on_fullscreen = atoi(value);
 	} else if (strcmp(key, "overview_gap_inner") == 0) {
 		config->overviewgappi = atoi(value);
 	} else if (strcmp(key, "overview_gap_outer") == 0) {
@@ -668,10 +660,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->focus_on_activate = atoi(value);
 	} else if (strcmp(key, "numlock_on") == 0) {
 		config->numlockon = atoi(value);
-	} else if (strcmp(key, "idle_inhibit_ignore_visible") == 0) {
-		config->idleinhibit_ignore_visible = atoi(value);
-	} else if (strcmp(key, "idle_inhibit_when_fullscreen") == 0) {
-		config->idleinhibit_when_fullscreen = atoi(value);
 	} else if (strcmp(key, "sloppy_focus") == 0) {
 		config->sloppyfocus = atoi(value);
 	} else if (strcmp(key, "warp_cursor") == 0) {
@@ -1608,7 +1596,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->ignore_maximize = -1;
 		rule->ignore_minimize = -1;
 		rule->no_size_hint = -1;
-		rule->idleinhibit_when_focus = -1;
 		rule->vrr_only_fullscreen = -1;
 		rule->force_render = -1;
 		rule->max_fps = -1;
@@ -1729,8 +1716,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->ignore_minimize = atoi(val);
 				} else if (strcmp(key, "no_size_hint") == 0) {
 					rule->no_size_hint = atoi(val);
-				} else if (strcmp(key, "idle_inhibit_when_focus") == 0) {
-					rule->idleinhibit_when_focus = atoi(val);
 				} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
 					rule->vrr_only_fullscreen = atoi(val);
 				} else if (strcmp(key, "max_fps") == 0) {
@@ -2595,10 +2580,6 @@ void set_value_default() {
 	config.log_level = WLR_ERROR;
 	config.numlockon = 0;
 	config.capslock = 0;
-	config.hotarea_size = 10;
-	config.hotarea_corner = BOTTOM_LEFT;
-	config.enable_hotarea = 0;
-	config.hotarea_disable_on_fullscreen = 1;
 	config.smartgaps = 0;
 	config.monocle_tab_mode = 1;
 	config.monocle_right_button_close = 0;
@@ -2660,8 +2641,6 @@ void set_value_default() {
 	config.gesture_swipe_cancel_ratio = 0.5;
 	config.gesture_swipe_min_speed_to_force = 10;
 
-	config.idleinhibit_ignore_visible = 0;
-	config.idleinhibit_when_fullscreen = 0;
 
 	config.borderpx = 4;
 	config.group_bar_height = 33;
@@ -2971,11 +2950,6 @@ void override_config(void) {
 	config.dwindle_manual_split = CLAMP_INT(config.dwindle_manual_split, 0, 1);
 	config.dwindle_split_ratio =
 		CLAMP_FLOAT(config.dwindle_split_ratio, 0.05f, 0.95f);
-	config.hotarea_size = CLAMP_INT(config.hotarea_size, 1, 1000);
-	config.hotarea_corner = CLAMP_INT(config.hotarea_corner, 0, 3);
-	config.enable_hotarea = CLAMP_INT(config.enable_hotarea, 0, 1);
-	config.hotarea_disable_on_fullscreen =
-		CLAMP_INT(config.hotarea_disable_on_fullscreen, 0, 1);
 	config.overviewgappi = CLAMP_INT(config.overviewgappi, 0, 1000);
 	config.overviewgappo = CLAMP_INT(config.overviewgappo, 0, 1000);
 	config.workspace_overview_focused_dim_opacity =
@@ -3014,10 +2988,6 @@ void override_config(void) {
 		CLAMP_INT(config.allow_lock_transparent, 0, 1);
 	config.auto_reload_config = CLAMP_INT(config.auto_reload_config, 0, 1);
 	config.focus_on_activate = CLAMP_INT(config.focus_on_activate, 0, 1);
-	config.idleinhibit_ignore_visible =
-		CLAMP_INT(config.idleinhibit_ignore_visible, 0, 1);
-	config.idleinhibit_when_fullscreen =
-		CLAMP_INT(config.idleinhibit_when_fullscreen, 0, 1);
 	config.sloppyfocus = CLAMP_INT(config.sloppyfocus, 0, 1);
 	config.warpcursor = CLAMP_INT(config.warpcursor, 0, 1);
 	config.cursor_open_warp = CLAMP_INT(config.cursor_open_warp, 0, 1);

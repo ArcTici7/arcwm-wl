@@ -90,9 +90,6 @@ monocle_no_radius = 0
 deck_tab_mode = 1
 
 # Overview Setting
-hotarea_size = 10
-enable_hotarea = 0
-hotarea_disable_on_fullscreen = 1
 overview_gap_inner = 5
 overview_gap_outer = 30
 overcircle_center_ratio = 0.5
@@ -120,8 +117,6 @@ animation_curve_workspace_overview_move = [0.26, 0.99, 0.26, 1.0]
 no_border_when_single = 0
 focus_on_activate = 1
 axis_bind_apply_timeout = 100
-idle_inhibit_ignore_visible = 0
-idle_inhibit_when_fullscreen = 0
 sloppy_focus = 1
 warp_cursor = 1
 cursor_open_warp = 0

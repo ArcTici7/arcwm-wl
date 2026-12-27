@@ -1607,7 +1607,6 @@ void reset_fixed_rule_properties(Client *c) {
 	c->ignore_maximize = 1;
 	c->ignore_minimize = 1;
 	c->no_size_hint = 0;
-	c->idleinhibit_when_focus = 0;
 	c->vrr_only_fullscreen = 0;
 	c->force_render = 0;
 	c->max_fps = 0;
@@ -1643,7 +1642,6 @@ void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, ignore_maximize);
 	APPLY_INT_PROP(c, r, ignore_minimize);
 	APPLY_INT_PROP(c, r, no_size_hint);
-	APPLY_INT_PROP(c, r, idleinhibit_when_focus);
 	APPLY_INT_PROP(c, r, vrr_only_fullscreen);
 	APPLY_INT_PROP(c, r, force_render);
 	APPLY_INT_PROP(c, r, max_fps);
@@ -2328,7 +2326,6 @@ void init_client_properties(Client *c) {
 	c->force_tiled_state = 1;
 	c->force_tearing = 0;
 	c->allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
-	c->idleinhibit_when_focus = 0;
 	c->vrr_only_fullscreen = 0;
 	/* On unmap while in overview, destroy the card tree first to avoid a leak.
 	 */
@@ -3197,7 +3194,6 @@ void client_focus(Client *c, FocusOpts opts) {
 			client_check_tab_node_visible(last_focus_client);
 		client_check_tab_node_visible(c);
 
-		check_keep_idle_inhibit(c);
 		check_vrr_enable(c);
 
 		if (last_focus_client && !last_focus_client->iskilling &&
@@ -3742,7 +3738,6 @@ void client_set_fullscreen(
 	if (fullscreen)
 		client_raise_group(c);
 	check_vrr_enable(c);
-	check_keep_idle_inhibit(c);
 
 	if (rearrange)
 		arrange(c->mon, false, false);
