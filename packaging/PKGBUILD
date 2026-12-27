@@ -37,6 +37,16 @@ build() {
   objcopy -W output_pending_resolution -W output_pending_image_description \
     "$srcdir/deps/lib/libscenefx-0.5.a"
 
+  # Linked statically, wlroots' private symbols can clash with our own names.
+  # Prefix them, as they would be hidden in the shared library.
+  nm --defined-only -g "$srcdir/deps/lib/libwlroots-0.20.a" \
+    | awk 'NF == 3 && $3 !~ /^(wlr_|_)/ { print $3 " wlrpriv_" $3 }' \
+    | sort -u > "$srcdir/private.syms"
+  local lib
+  for lib in libwlroots-0.20.a libscenefx-0.5.a; do
+    objcopy --redefine-syms="$srcdir/private.syms" "$srcdir/deps/lib/$lib"
+  done
+
   meson setup "$srcdir/arcwm" "$srcdir/build" --prefix=/usr --sysconfdir=/etc \
     --buildtype=release -Dprefer_static=true
   meson compile -C "$srcdir/build"
