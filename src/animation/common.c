@@ -1,11 +1,11 @@
-#include "mango/animation/common.h"
-#include "mango/animation/client.h"
-#include "mango/common/scene_node.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/config/parse.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/animation/client.h"
+#include "arcwm/common/scene_node.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 #include <math.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_output.h>
@@ -306,7 +306,7 @@ bool scene_node_snapshot(struct wlr_scene_node *node, int32_t lx, int32_t ly,
 		// node is destroyed
 		meta->destroy.notify = handle_snapshot_meta_destroy;
 		wl_signal_add(&wrapper->node.events.destroy, &meta->destroy);
-		mango_scene_node_set(&wrapper->node, Snapshot, meta);
+		arcwm_scene_node_set(&wrapper->node, Snapshot, meta);
 
 		// attach the real buffer underneath the wrapper (relative coordinates
 		// 0,0)
@@ -319,7 +319,7 @@ bool scene_node_snapshot(struct wlr_scene_node *node, int32_t lx, int32_t ly,
 
 		/*
 		 * Do not copy the source node's payload onto the snapshot buffer. A
-		 * MangoSceneNode is owned by (and freed together with) its original
+		 * ArcWMSceneNode is owned by (and freed together with) its original
 		 * node, so aliasing it here would dangle once that node is destroyed
 		 * and would make an ancestor lookup resolve to the wrong root. The
 		 * wrapping tree already carries its own Snapshot payload, so walking
@@ -504,7 +504,7 @@ scene_snapshot_for_each_buffer(struct wlr_scene_tree *snapshot,
 static void scene_snapshot_clip_buffer(struct wlr_scene_buffer *buffer,
 									   int32_t sx, int32_t sy, void *data) {
 	struct SnapshotClipData *clip = data;
-	MangoSceneNode *snapshot_node = mango_scene_node_find(&buffer->node);
+	ArcWMSceneNode *snapshot_node = arcwm_scene_node_find(&buffer->node);
 	if (!snapshot_node || snapshot_node->type != Snapshot ||
 		!snapshot_node->owner) {
 		return;
@@ -586,10 +586,10 @@ static void scene_snapshot_clip_buffer(struct wlr_scene_buffer *buffer,
 	snapshot_dest_to_source(buffer->transform, nx0, ny0, &ax, &ay);
 	snapshot_dest_to_source(buffer->transform, nx1, ny1, &bx, &by);
 
-	float sx0 = MANGO_MIN(ax, bx);
-	float sy0 = MANGO_MIN(ay, by);
-	float sx1 = MANGO_MAX(ax, bx);
-	float sy1 = MANGO_MAX(ay, by);
+	float sx0 = ARCWM_MIN(ax, bx);
+	float sy0 = ARCWM_MIN(ay, by);
+	float sx1 = ARCWM_MAX(ax, bx);
+	float sy1 = ARCWM_MAX(ay, by);
 	struct wlr_fbox clipped_src = {
 		.x = src_box.x + sx0 * src_width,
 		.y = src_box.y + sy0 * src_height,

@@ -1,9 +1,9 @@
-#include "mango/layout/vertical.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
+#include "arcwm/layout/vertical.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
 
 void vertical_tile(Monitor *m) {
 	int32_t i, n = 0, w, r, ie = server.enable_gaps, mh, mx, tx;
@@ -65,7 +65,7 @@ void vertical_tile(Monitor *m) {
 		if (!VISIBLEON(c, m) || !ISFAKETILED(c))
 			continue;
 		if (i < m->pertag->nmasters[get_mon_curtag(m)]) {
-			r = MANGO_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
+			r = ARCWM_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
 			if (c->master_inner_per > 0.0f) {
 				w = master_surplus_width * c->master_inner_per /
 					master_surplus_ratio;
@@ -165,7 +165,7 @@ void vertical_deck(Monitor *m) {
 		if (i < nmasters) {
 			c->master_mfact_per = mfact;
 			int32_t w = (m->w.width - 2 * cur_gappoh - mx) /
-						(MANGO_MIN(n, nmasters) - i);
+						(ARCWM_MIN(n, nmasters) - i);
 			client_tile_resize(c,
 							   (struct wlr_box){.x = m->w.x + cur_gappoh + mx,
 												.y = m->w.y + cur_gappov,

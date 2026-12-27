@@ -1,4 +1,4 @@
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 #include <wlr/types/wlr_alpha_modifier_v1.h>
 
 struct wsov_surface_render_data {
@@ -181,7 +181,7 @@ void wsov_capture_cell_items(struct wsov_cell *cell) {
 		wsov_snapshot_item_add(cell, c);
 	}
 	/*
-	 * Reproduce Mango's scene stack for every preview. Scene layers dominate;
+	 * Reproduce ArcWM's scene stack for every preview. Scene layers dominate;
 	 * within one layer (for example LyrTop when float_full_to_top is enabled),
 	 * the real scene sibling order still decides which window is on top.
 	 */
@@ -235,7 +235,7 @@ void wsov_capture_bar_buffer(struct wsov_bar_item *item,
 	};
 }
 
-void wsov_capture_bar_item(MangoBarDecoration *bar,
+void wsov_capture_bar_item(ArcWMBarDecoration *bar,
 						   struct wsov_bar_item *item) {
 	if (!bar || !item)
 		return;
@@ -243,7 +243,7 @@ void wsov_capture_bar_item(MangoBarDecoration *bar,
 	Client *owner = bar->node_data;
 	item->layer = owner ? client_target_layer(owner) : LyrTile;
 	if (owner && !bar->scene_buffer->buffer)
-		mango_bar_decoration_update(
+		arcwm_bar_decoration_update(
 			bar, client_get_title(owner),
 			wsov.mon->wlr_output ? wsov.mon->wlr_output->scale : 1.0f);
 	wsov_capture_bar_rect(item, bar->border);
@@ -252,7 +252,7 @@ void wsov_capture_bar_item(MangoBarDecoration *bar,
 	wsov_capture_bar_buffer(item, bar->close_buffer);
 }
 
-void wsov_capture_bar(struct wsov_cell *cell, MangoBarDecoration *bar) {
+void wsov_capture_bar(struct wsov_cell *cell, ArcWMBarDecoration *bar) {
 	if (!cell || !bar)
 		return;
 	if (cell->bar_item_count == cell->bar_item_capacity) {
@@ -365,7 +365,7 @@ void wsov_capture_cell_bars(struct wsov_cell *cell) {
 			if (tab_anchor)
 				wsov_draw_tabbar_for_capture(tab_anchor);
 			for (Client *cur = tab_head; cur; cur = cur->tab_next) {
-				MangoBarDecoration *bar = cur->tab_bar;
+				ArcWMBarDecoration *bar = cur->tab_bar;
 				Client *owner = bar ? bar->node_data : NULL;
 				if (bar && bar->scene->node.enabled && owner &&
 					(owner->isglobal ||
@@ -377,16 +377,16 @@ void wsov_capture_cell_bars(struct wsov_cell *cell) {
 }
 
 void wsov_position_cell_items(struct wsov_cell *cell) {
-	double scale_x = (double)cell->buffer_w / MANGO_MAX(1, wsov.mon->m.width);
-	double scale_y = (double)cell->buffer_h / MANGO_MAX(1, wsov.mon->m.height);
+	double scale_x = (double)cell->buffer_w / ARCWM_MAX(1, wsov.mon->m.width);
+	double scale_y = (double)cell->buffer_h / ARCWM_MAX(1, wsov.mon->m.height);
 	for (int i = 0; i < cell->item_count; i++) {
 		struct wlr_box geo = cell->items[i].workspace_geom;
 		int x = cell->box.x + wsov_border_width() +
 				(int)lround((geo.x - wsov.mon->m.x) * scale_x);
 		int y = cell->box.y + wsov_border_width() +
 				(int)lround((geo.y - wsov.mon->m.y) * scale_y);
-		int w = MANGO_MAX(1, (int)lround(geo.width * scale_x));
-		int h = MANGO_MAX(1, (int)lround(geo.height * scale_y));
+		int w = ARCWM_MAX(1, (int)lround(geo.width * scale_x));
+		int h = ARCWM_MAX(1, (int)lround(geo.height * scale_y));
 		cell->items[i].box = (struct wlr_box){x, y, w, h};
 		cell->items[i].render_scale = fmin(scale_x, scale_y);
 		cell->items[i].render_scale_x = scale_x;
@@ -614,8 +614,8 @@ void wsov_render_scene_buffer(struct wlr_scene_buffer *scene_buffer, int sx,
 		dy = (int)lround((render->item->box.y - cell_y) * render->cell_scale +
 						 sy * render->scale_y);
 	}
-	int dw = MANGO_MAX(1, (int)lround(surface_width * render->scale_x));
-	int dh = MANGO_MAX(1, (int)lround(surface_height * render->scale_y));
+	int dw = ARCWM_MAX(1, (int)lround(surface_width * render->scale_x));
+	int dh = ARCWM_MAX(1, (int)lround(surface_height * render->scale_y));
 
 	float alpha = scene_buffer->opacity;
 	struct wlr_fbox source_box = scene_buffer->src_box;
@@ -727,11 +727,11 @@ void wsov_render_client(struct wlr_render_pass *pass, struct wsov_cell *cell,
 								   ? get_border_color(c)
 								   : config.bordercolor;
 	int border_x = !item->is_snapshot && item->border_width > 0
-					   ? MANGO_MAX(1, (int)lround((double)item->border_width *
+					   ? ARCWM_MAX(1, (int)lround((double)item->border_width *
 												  render_scale_x))
 					   : 0;
 	int border_y = !item->is_snapshot && item->border_width > 0
-					   ? MANGO_MAX(1, (int)lround((double)item->border_width *
+					   ? ARCWM_MAX(1, (int)lround((double)item->border_width *
 												  render_scale_y))
 					   : 0;
 	bool live = wsov_item_is_live(cell, item);
@@ -740,8 +740,8 @@ void wsov_render_client(struct wlr_render_pass *pass, struct wsov_cell *cell,
 	struct wlr_box shield_box = {
 		.x = window_box.x + border_x,
 		.y = window_box.y + border_y,
-		.width = MANGO_MAX(0, window_box.width - 2 * border_x),
-		.height = MANGO_MAX(0, window_box.height - 2 * border_y),
+		.width = ARCWM_MAX(0, window_box.width - 2 * border_x),
+		.height = ARCWM_MAX(0, window_box.height - 2 * border_y),
 	};
 	if (!wsov_item_has_effect_border(cell, item)) {
 		wsov_add_rect(pass,
@@ -781,8 +781,8 @@ void wsov_render_client(struct wlr_render_pass *pass, struct wsov_cell *cell,
 	}
 
 	pixman_region32_t clip;
-	int clip_w = MANGO_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
-	int clip_h = MANGO_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
+	int clip_w = ARCWM_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
+	int clip_h = ARCWM_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
 	pixman_region32_init_rect(&clip, 0, 0, clip_w, clip_h);
 	struct wsov_surface_render_data data = {
 		.pass = pass,
@@ -868,8 +868,8 @@ static void wsov_render_drag_surface(struct wlr_surface *surface, int sx,
 			 (int)lround((visible.x - drag->client_clip.x) * drag->scale_x),
 		.y = drag->content_box.y +
 			 (int)lround((visible.y - drag->client_clip.y) * drag->scale_y),
-		.width = MANGO_MAX(1, (int)lround(visible.width * drag->scale_x)),
-		.height = MANGO_MAX(1, (int)lround(visible.height * drag->scale_y)),
+		.width = ARCWM_MAX(1, (int)lround(visible.width * drag->scale_x)),
+		.height = ARCWM_MAX(1, (int)lround(visible.height * drag->scale_y)),
 	};
 	struct wlr_box dst_in_content;
 	if (!wlr_box_intersection(&dst_in_content, &dst, &drag->content_box))
@@ -927,9 +927,9 @@ void wsov_render_client_unclipped(struct wlr_render_pass *pass,
 	const float *frame_color =
 		c && c->border ? get_border_color(c) : config.bordercolor;
 	int border_x =
-		MANGO_MAX(1, (int)lround(item->border_width * render_scale_x));
+		ARCWM_MAX(1, (int)lround(item->border_width * render_scale_x));
 	int border_y =
-		MANGO_MAX(1, (int)lround(item->border_width * render_scale_y));
+		ARCWM_MAX(1, (int)lround(item->border_width * render_scale_y));
 	if (item->border_width <= 0) {
 		border_x = 0;
 		border_y = 0;
@@ -960,13 +960,13 @@ void wsov_render_client_unclipped(struct wlr_render_pass *pass,
 	struct wlr_box content_box = {
 		.x = window_box.x + border_x,
 		.y = window_box.y + border_y,
-		.width = MANGO_MAX(1, window_box.width - 2 * border_x),
-		.height = MANGO_MAX(1, window_box.height - 2 * border_y),
+		.width = ARCWM_MAX(1, window_box.width - 2 * border_x),
+		.height = ARCWM_MAX(1, window_box.height - 2 * border_y),
 	};
 	pixman_region32_t clip;
 	pixman_region32_init_rect(
-		&clip, 0, 0, MANGO_MAX(1, (int)lround(cell->buffer_w * buffer_scale)),
-		MANGO_MAX(1, (int)lround(cell->buffer_h * buffer_scale)));
+		&clip, 0, 0, ARCWM_MAX(1, (int)lround(cell->buffer_w * buffer_scale)),
+		ARCWM_MAX(1, (int)lround(cell->buffer_h * buffer_scale)));
 	struct wsov_drag_surface_data drag = {
 		.pass = pass,
 		.resources = resources,
@@ -996,8 +996,8 @@ void wsov_render_bar_item_at(struct wlr_render_pass *pass,
 		struct wlr_box box = {
 			.x = (int)lround((rect->box.x - origin_x) * scale_x),
 			.y = (int)lround((rect->box.y - origin_y) * scale_y),
-			.width = MANGO_MAX(1, (int)lround(rect->box.width * scale_x)),
-			.height = MANGO_MAX(1, (int)lround(rect->box.height * scale_y)),
+			.width = ARCWM_MAX(1, (int)lround(rect->box.width * scale_x)),
+			.height = ARCWM_MAX(1, (int)lround(rect->box.height * scale_y)),
 		};
 		wsov_add_rect(pass, box, rect->color,
 					  WLR_RENDER_BLEND_MODE_PREMULTIPLIED);
@@ -1035,8 +1035,8 @@ void wsov_render_bar_item_at(struct wlr_render_pass *pass,
 		struct wlr_box dst = {
 			.x = (int)lround((snapshot->box.x - origin_x) * scale_x),
 			.y = (int)lround((snapshot->box.y - origin_y) * scale_y),
-			.width = MANGO_MAX(1, (int)lround(dst_w * scale_x)),
-			.height = MANGO_MAX(1, (int)lround(dst_h * scale_y)),
+			.width = ARCWM_MAX(1, (int)lround(dst_w * scale_x)),
+			.height = ARCWM_MAX(1, (int)lround(dst_h * scale_y)),
 		};
 		wlr_render_pass_add_texture(
 			pass, &(struct wlr_render_texture_options){
@@ -1061,12 +1061,12 @@ void wsov_render_cell_layer_range(struct wlr_render_pass *pass,
 								  uint32_t first_layer, uint32_t end_layer,
 								  double buffer_scale) {
 	double scale_x =
-		(double)cell->buffer_w / MANGO_MAX(1, wsov.mon->m.width) * buffer_scale;
-	double scale_y = (double)cell->buffer_h / MANGO_MAX(1, wsov.mon->m.height) *
+		(double)cell->buffer_w / ARCWM_MAX(1, wsov.mon->m.width) * buffer_scale;
+	double scale_y = (double)cell->buffer_h / ARCWM_MAX(1, wsov.mon->m.height) *
 					 buffer_scale;
 	pixman_region32_t clip;
-	int clip_w = MANGO_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
-	int clip_h = MANGO_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
+	int clip_w = ARCWM_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
+	int clip_h = ARCWM_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
 	pixman_region32_init_rect(&clip, 0, 0, clip_w, clip_h);
 
 	for (uint32_t layer = first_layer; layer < end_layer; layer++) {
@@ -1114,8 +1114,8 @@ bool wsov_render_cell_part(struct wsov_cell *cell,
 		return true;
 	}
 
-	int buffer_w = MANGO_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
-	int buffer_h = MANGO_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
+	int buffer_w = ARCWM_MAX(1, (int)lround(cell->buffer_w * buffer_scale));
+	int buffer_h = ARCWM_MAX(1, (int)lround(cell->buffer_h * buffer_scale));
 	bool contents = target == cell->contents;
 	bool has_snapshot = wsov_cell_has_snapshot(cell);
 	uint64_t *render_frame = contents ? &cell->contents_render_frame
@@ -1172,12 +1172,12 @@ bool wsov_render_cell_part(struct wsov_cell *cell,
 			(cell_box.x + wsov_border_width() - view.x) * view.scale_x);
 		int content_y = (int)lround(
 			(cell_box.y + wsov_border_width() - view.y) * view.scale_y);
-		int content_w = MANGO_MAX(
+		int content_w = ARCWM_MAX(
 			1,
-			(int)lround(MANGO_MAX(1, cell_box.width - 2 * wsov_border_width()) *
+			(int)lround(ARCWM_MAX(1, cell_box.width - 2 * wsov_border_width()) *
 						view.scale_x));
 		int content_h =
-			MANGO_MAX(1, (int)lround(MANGO_MAX(1, cell_box.height -
+			ARCWM_MAX(1, (int)lround(ARCWM_MAX(1, cell_box.height -
 													  2 * wsov_border_width()) *
 									 view.scale_y));
 		wsov_place_buffer_clipped(target, NULL, content_x, content_y, content_w,

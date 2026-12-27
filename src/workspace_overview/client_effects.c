@@ -1,11 +1,11 @@
-#include "mango/workspace_overview/client_effects.h"
+#include "arcwm/workspace_overview/client_effects.h"
 
-#ifdef MANGO_WORKSPACE_OVERVIEW_SCENEFX
+#ifdef ARCWM_WORKSPACE_OVERVIEW_SCENEFX
 
-#include "mango/animation/client.h"
-#include "mango/common/util.h"
-#include "mango/config/parse.h"
-#include "mango/manage/client.h"
+#include "arcwm/animation/client.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/manage/client.h"
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
 #include <stdlib.h>
@@ -169,11 +169,11 @@ static void wsov_live_effects_update_impl(struct wsov_live_effects *effects,
 		struct wlr_box shadow_node = {0};
 		struct clipped_region clipped = clipped_region_get_default();
 		if (enabled) {
-			int border = MANGO_MAX(0, (int)lround(client->bw * scale));
+			int border = ARCWM_MAX(0, (int)lround(client->bw * scale));
 			int bwoffset =
 				border > 0 && check_hit_no_border(client) ? border : 0;
-			int content_width = MANGO_MAX(1, window_box->width - 2 * border);
-			int content_height = MANGO_MAX(1, window_box->height - 2 * border);
+			int content_width = ARCWM_MAX(1, window_box->width - 2 * border);
+			int content_height = ARCWM_MAX(1, window_box->height - 2 * border);
 			int delta =
 				(int)lround(config.shadows_size * scale) + border - bwoffset;
 			struct wlr_box shadow_box = {
@@ -254,7 +254,7 @@ static void wsov_live_effects_update_impl(struct wsov_live_effects *effects,
 		struct wlr_box inner = {0};
 		if (enabled &&
 			wlr_box_intersection(&border_box, window_box, monitor_clip)) {
-			int border_width = MANGO_MAX(1, (int)lround(client->bw * scale));
+			int border_width = ARCWM_MAX(1, (int)lround(client->bw * scale));
 			struct wlr_box window_inner = {
 				.x = window_box->x + border_width,
 				.y = window_box->y + border_width,

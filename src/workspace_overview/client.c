@@ -1,4 +1,4 @@
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 bool wsov_item_is_live(const struct wsov_cell *cell,
 					   const struct wsov_item *item) {
@@ -514,10 +514,10 @@ void wsov_update_live_desires(const struct wsov_camera_view *view) {
 			wsov_cell_live_content_visible_in_view(cell, view))
 			priority = 2;
 		if (cell == target)
-			priority = MANGO_MAX(priority, 1);
+			priority = ARCWM_MAX(priority, 1);
 		if (wsov.layout == WORKSPACE_OVERVIEW_SCROLL && target_index >= 0 &&
 			cell->item_count > 0 && abs(i - target_index) <= 1)
-			priority = MANGO_MAX(priority, 1);
+			priority = ARCWM_MAX(priority, 1);
 		cell->live_priority = priority;
 		cell->live_desired = priority > 0;
 	}
@@ -918,8 +918,8 @@ static void wsov_layout_live_surface(struct wsov_live_surface *entry,
 	struct wlr_box dst = {
 		.x = (int)lround(preview_x),
 		.y = (int)lround(preview_y),
-		.width = MANGO_MAX(1, (int)lround(preview_w)),
-		.height = MANGO_MAX(1, (int)lround(preview_h)),
+		.width = ARCWM_MAX(1, (int)lround(preview_w)),
+		.height = ARCWM_MAX(1, (int)lround(preview_h)),
 	};
 	struct wlr_box visible_in_card;
 	struct wlr_box visible;
@@ -957,8 +957,8 @@ static void wsov_layout_live_surface(struct wsov_live_surface *entry,
 	 * expand a live preview past the monitor before the next layout frame.
 	 */
 	entry->scene_surface->WLR_PRIVATE.clip = (struct wlr_box){
-		.width = MANGO_MIN(visible.width, entry->surface->current.width),
-		.height = MANGO_MIN(visible.height, entry->surface->current.height),
+		.width = ARCWM_MIN(visible.width, entry->surface->current.width),
+		.height = ARCWM_MIN(visible.height, entry->surface->current.height),
 	};
 	wsov_update_live_buffer(buffer, visible.x, visible.y, visible.width,
 							visible.height, &src);
@@ -1007,15 +1007,15 @@ void wsov_layout_live_projection_impl(void) {
 		struct wlr_box cell_content_preview = {
 			.x = cell_box.x + border,
 			.y = cell_box.y + border,
-			.width = MANGO_MAX(1, cell_box.width - 2 * border),
-			.height = MANGO_MAX(1, cell_box.height - 2 * border),
+			.width = ARCWM_MAX(1, cell_box.width - 2 * border),
+			.height = ARCWM_MAX(1, cell_box.height - 2 * border),
 		};
 		struct wlr_box workspace_clip = {
 			.x = (int)lround((cell_content_preview.x - view.x) * view.scale_x),
 			.y = (int)lround((cell_content_preview.y - view.y) * view.scale_y),
-			.width = MANGO_MAX(
+			.width = ARCWM_MAX(
 				1, (int)lround(cell_content_preview.width * view.scale_x)),
-			.height = MANGO_MAX(
+			.height = ARCWM_MAX(
 				1, (int)lround(cell_content_preview.height * view.scale_y)),
 		};
 		struct wlr_box overflow_clip =
@@ -1031,11 +1031,11 @@ void wsov_layout_live_projection_impl(void) {
 				continue;
 
 			double item_scale_x =
-				(double)MANGO_MAX(1, cell_box.width - 2 * border) /
-				MANGO_MAX(1, cell->buffer_w);
+				(double)ARCWM_MAX(1, cell_box.width - 2 * border) /
+				ARCWM_MAX(1, cell->buffer_w);
 			double item_scale_y =
-				(double)MANGO_MAX(1, cell_box.height - 2 * border) /
-				MANGO_MAX(1, cell->buffer_h);
+				(double)ARCWM_MAX(1, cell_box.height - 2 * border) /
+				ARCWM_MAX(1, cell->buffer_h);
 			double item_offset_x = (double)item->box.x - cell->box.x - border;
 			double item_offset_y = (double)item->box.y - cell->box.y - border;
 			double window_preview_x =
@@ -1053,19 +1053,19 @@ void wsov_layout_live_projection_impl(void) {
 				.x = (int)lround((window_preview_x - view.x) * view.scale_x),
 				.y = (int)lround((window_preview_y - view.y) * view.scale_y),
 				.width =
-					MANGO_MAX(1, (int)lround(window_preview_w * view.scale_x)),
+					ARCWM_MAX(1, (int)lround(window_preview_w * view.scale_x)),
 				.height =
-					MANGO_MAX(1, (int)lround(window_preview_h * view.scale_y)),
+					ARCWM_MAX(1, (int)lround(window_preview_h * view.scale_y)),
 			};
 			struct wlr_box content_clip = {
 				.x = (int)lround((window_preview_x + border_inset_x - view.x) *
 								 view.scale_x),
 				.y = (int)lround((window_preview_y + border_inset_y - view.y) *
 								 view.scale_y),
-				.width = MANGO_MAX(
+				.width = ARCWM_MAX(
 					1, (int)lround((window_preview_w - 2 * border_inset_x) *
 								   view.scale_x)),
-				.height = MANGO_MAX(
+				.height = ARCWM_MAX(
 					1, (int)lround((window_preview_h - 2 * border_inset_y) *
 								   view.scale_y)),
 			};
@@ -1094,24 +1094,24 @@ void wsov_layout_drag_live_projection(void) {
 	struct wlr_box window_box = {
 		.x = wsov.drag_preview_x,
 		.y = wsov.drag_preview_y,
-		.width = MANGO_MAX(1, wsov.drag_width),
-		.height = MANGO_MAX(1, wsov.drag_height),
+		.width = ARCWM_MAX(1, wsov.drag_width),
+		.height = ARCWM_MAX(1, wsov.drag_height),
 	};
 	double border_scale_x =
-		(double)window_box.width / MANGO_MAX(1, item->box.width);
+		(double)window_box.width / ARCWM_MAX(1, item->box.width);
 	double border_scale_y =
-		(double)window_box.height / MANGO_MAX(1, item->box.height);
+		(double)window_box.height / ARCWM_MAX(1, item->box.height);
 	int border_x =
-		MANGO_MAX(0, (int)lround(item->border_width * item->render_scale_x *
+		ARCWM_MAX(0, (int)lround(item->border_width * item->render_scale_x *
 								 border_scale_x));
 	int border_y =
-		MANGO_MAX(0, (int)lround(item->border_width * item->render_scale_y *
+		ARCWM_MAX(0, (int)lround(item->border_width * item->render_scale_y *
 								 border_scale_y));
 	struct wlr_box content_clip = {
 		.x = window_box.x + border_x,
 		.y = window_box.y + border_y,
-		.width = MANGO_MAX(1, window_box.width - 2 * border_x),
-		.height = MANGO_MAX(1, window_box.height - 2 * border_y),
+		.width = ARCWM_MAX(1, window_box.width - 2 * border_x),
+		.height = ARCWM_MAX(1, window_box.height - 2 * border_y),
 	};
 	struct wlr_box monitor_clip = wsov_monitor_clip();
 	if (wsov.drag_tree->node.parent != wsov.root) {

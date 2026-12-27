@@ -1,0 +1,65 @@
+# Lives at .github/workflows/release.yml
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'   # weekly rebuild to catch Arch breakage
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed base-devel git github-cli sudo
+
+      - uses: actions/checkout@v4
+
+      - name: Create build user (makepkg refuses root)
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder .
+
+      - name: Build package
+        run: |
+          version=0.0.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          cd packaging
+          sudo -u builder env ARCWM_VERSION="$version" \
+            GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+            makepkg --syncdeps --noconfirm
+        shell: bash
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcwm-package
+          path: packaging/*.pkg.tar.zst
+
+      - name: Publish pacman repo
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir repo
+          cp packaging/*.pkg.tar.zst repo/
+          cd repo
+          repo-add arcwm.db.tar.gz ./*.pkg.tar.zst
+          # Release assets can't be symlinks
+          cp --remove-destination arcwm.db.tar.gz arcwm.db
+          cp --remove-destination arcwm.files.tar.gz arcwm.files
+          gh release view repo >/dev/null 2>&1 ||
+            gh release create repo --title "pacman repo" --notes "Package repository" --latest=false
+          gh release upload repo ./* --clobber
+        shell: bash

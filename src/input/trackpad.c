@@ -1,26 +1,26 @@
 /* Trackpad gestures (swipe / pinch / hold). */
-#include "mango/input/trackpad.h"
-#include "mango/animation/client.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/dispatch/bind.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/input/seat.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/layout/dwindle.h"
-#include "mango/layout/layout.h"
-#include "mango/layout/scroll.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
-#include "mango/switcher/switcher.h"
-#include "mango/workspace_overview/workspace_overview.h"
+#include "arcwm/input/trackpad.h"
+#include "arcwm/animation/client.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/layout/dwindle.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/layout/scroll.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/switcher/switcher.h"
+#include "arcwm/workspace_overview/workspace_overview.h"
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/backend/libinput.h>
@@ -381,7 +381,7 @@ static void swipe_drive_log_state(Monitor *m, const char *why, bool sel_changed,
 		}
 	}
 
-	mango_error(true, WLR_DEBUG,
+	arcwm_error(true, WLR_DEBUG,
 				"swipe drive: %s (vis=%d tiled=%d run=%d geom=%d "
 				"sel_changed=%d sel_before=%p sel_now=%p)\n",
 				why, visible, tiled, running, geometry, sel_changed,
@@ -765,7 +765,7 @@ static bool swipe_drive_begin(uint32_t fingers) {
 		gesture_drive_unfreeze();
 		swipe_drive_log_state(m, "fired but no transition",
 							  m->sel != sel_before, sel_before);
-		mango_error(true, WLR_DEBUG,
+		arcwm_error(true, WLR_DEBUG,
 					"swipe drive: %s fired but produced no transition\n",
 					binding->func == toggle_overview   ? "toggle_overview"
 					: binding->func == enter_overview  ? "enter_overview"
@@ -779,7 +779,7 @@ static bool swipe_drive_begin(uint32_t fingers) {
 	swipe_drive_apply(m, 0.0);
 	swipe_drive_log_state(m, "driving transition", m->sel != sel_before,
 						  sel_before);
-	mango_error(true, WLR_DEBUG,
+	arcwm_error(true, WLR_DEBUG,
 				"swipe drive: driving transition, motion=%u fingers=%u\n",
 				swipe_drive.motion, swipe_drive.fingers);
 	return true;
@@ -972,7 +972,7 @@ static void swipe_drive_end(void) {
 			}
 
 			if (target && target != swipe_drive.start_sel) {
-				mango_error(true, WLR_DEBUG,
+				arcwm_error(true, WLR_DEBUG,
 							"swipe drive: pan commit, offset=%.0f target=%p\n",
 							offset, (void *)target);
 
@@ -993,7 +993,7 @@ static void swipe_drive_end(void) {
 				client_focus(target, (FocusOpts){.lift = true});
 				arrange(m, false, false);
 			} else {
-				mango_error(true, WLR_DEBUG,
+				arcwm_error(true, WLR_DEBUG,
 							"swipe drive: pan revert, offset=%.0f\n", offset);
 				arrange(m, false, false);
 			}
@@ -1027,7 +1027,7 @@ static void swipe_drive_end(void) {
 		gesture_drive_unfreeze();
 
 		if (commit) {
-			mango_error(true, WLR_DEBUG,
+			arcwm_error(true, WLR_DEBUG,
 						"swipe drive: commit, p=%.2f speed=%.1f\n", p,
 						swipe_drive.avg_speed);
 			if (swipe_drive.workspace_overview) {
@@ -1052,7 +1052,7 @@ static void swipe_drive_end(void) {
 			if (!config.animations)
 				pointer_process_motion(0, NULL, 0, 0, 0, 0);
 		} else {
-			mango_error(true, WLR_DEBUG,
+			arcwm_error(true, WLR_DEBUG,
 						"swipe drive: revert, p=%.2f speed=%.1f\n", p,
 						swipe_drive.avg_speed);
 			swipe_drive_fire_opposite();
@@ -1085,7 +1085,7 @@ void handle_cursor_swipe_begin(struct wl_listener *listener, void *data) {
 	server.swipe_dy = 0;
 
 	// Forward swipe begin event to client
-	mango_pointer_gestures_send_swipe_begin(
+	arcwm_pointer_gestures_send_swipe_begin(
 		server.pointer_gestures, server.seat, event->time_msec, event->fingers);
 }
 
@@ -1104,7 +1104,7 @@ void handle_cursor_swipe_update(struct wl_listener *listener, void *data) {
 	swipe_drive_update(event->fingers, event->time_msec);
 
 	// Forward swipe update event to client
-	mango_pointer_gestures_send_swipe_update(server.pointer_gestures,
+	arcwm_pointer_gestures_send_swipe_update(server.pointer_gestures,
 											 server.seat, event->time_msec,
 											 event->dx, event->dy);
 }
@@ -1126,7 +1126,7 @@ void handle_cursor_swipe_end(struct wl_listener *listener, void *data) {
 	}
 
 	// Forward swipe end event to client
-	mango_pointer_gestures_send_swipe_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_swipe_end(server.pointer_gestures, server.seat,
 										  event->time_msec, event->cancelled);
 
 	swipe_active = false;
@@ -1156,7 +1156,7 @@ void handle_cursor_pinch_begin(struct wl_listener *listener, void *data) {
 		return;
 
 	// Forward pinch begin event to client
-	mango_pointer_gestures_send_pinch_begin(
+	arcwm_pointer_gestures_send_pinch_begin(
 		server.pointer_gestures, server.seat, event->time_msec, event->fingers);
 }
 
@@ -1184,7 +1184,7 @@ void handle_cursor_pinch_update(struct wl_listener *listener, void *data) {
 	}
 
 	// Forward pinch update event to client
-	mango_pointer_gestures_send_pinch_update(
+	arcwm_pointer_gestures_send_pinch_update(
 		server.pointer_gestures, server.seat, event->time_msec, event->dx,
 		event->dy, event->scale, event->rotation);
 }
@@ -1214,7 +1214,7 @@ void handle_cursor_pinch_end(struct wl_listener *listener, void *data) {
 	}
 
 	// Forward pinch end event to client
-	mango_pointer_gestures_send_pinch_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_pinch_end(server.pointer_gestures, server.seat,
 										  event->time_msec, event->cancelled);
 }
 
@@ -1228,7 +1228,7 @@ void handle_cursor_hold_begin(struct wl_listener *listener, void *data) {
 	keyboard_cancel_pending_release_bind();
 
 	// Forward hold begin event to client
-	mango_pointer_gestures_send_hold_begin(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_hold_begin(server.pointer_gestures, server.seat,
 										   event->time_msec, event->fingers);
 }
 
@@ -1240,7 +1240,7 @@ void handle_cursor_hold_end(struct wl_listener *listener, void *data) {
 	}
 
 	// Forward hold end event to client
-	mango_pointer_gestures_send_hold_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_hold_end(server.pointer_gestures, server.seat,
 										 event->time_msec, event->cancelled);
 }
 

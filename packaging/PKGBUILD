@@ -1,0 +1,50 @@
+# ArcWM with wlroots and scenefx pinned and linked statically
+pkgname=arcwm
+pkgver=${ARCWM_VERSION:-0.0.0}
+pkgrel=1
+pkgdesc="ArcWM Wayland compositor"
+arch=('x86_64')
+url="https://github.com/${GITHUB_REPOSITORY:-ArcTici7/arcwm}"
+license=('GPL-3.0-or-later')
+depends=('wayland' 'libinput' 'libxkbcommon' 'libdrm' 'mesa' 'libglvnd'
+         'pixman' 'seatd' 'libdisplay-info' 'libliftoff' 'libxcb' 'pcre2'
+         'cjson' 'pango' 'cairo' 'xcb-util-wm' 'xcb-util-renderutil' 'xorg-xwayland')
+makedepends=('git' 'meson' 'ninja' 'pkgconf' 'wayland-protocols' 'hwdata')
+backup=('etc/arcwm/config.conf' 'etc/arcwm/config.toml')
+options=('!lto' '!debug')
+source=("wlroots::git+https://gitlab.freedesktop.org/wlroots/wlroots.git#tag=0.20.2"
+        "scenefx::git+https://github.com/wlrfx/scenefx.git#tag=0.5")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+  mkdir -p "$srcdir/arcwm"
+  git -C "$startdir/.." archive HEAD | tar -x -C "$srcdir/arcwm"
+}
+
+build() {
+  local static=(--prefix="$srcdir/deps" --libdir=lib --buildtype=release
+    --default-library=static --wrap-mode=nodownload -Dwerror=false -Dexamples=false)
+
+  meson setup "$srcdir/wlroots" "$srcdir/wlr-build" "${static[@]}" \
+    -Dxwayland=enabled -Drenderers=gles2 -Dbackends=drm,libinput
+  meson install -C "$srcdir/wlr-build"
+
+  export PKG_CONFIG_PATH="$srcdir/deps/lib/pkgconfig"
+  meson setup "$srcdir/scenefx" "$srcdir/fx-build" "${static[@]}" \
+    -Drenderers=gles2 -Dcolor-management=disabled
+  meson install -C "$srcdir/fx-build"
+  # both libraries carry these two helpers; let wlroots' copy win
+  objcopy -W output_pending_resolution -W output_pending_image_description \
+    "$srcdir/deps/lib/libscenefx-0.5.a"
+
+  meson setup "$srcdir/arcwm" "$srcdir/build" --prefix=/usr --sysconfdir=/etc \
+    --buildtype=release -Dprefer_static=true
+  meson compile -C "$srcdir/build"
+}
+
+package() {
+  meson install -C "$srcdir/build" --destdir "$pkgdir"
+  install -Dm644 "$srcdir/arcwm/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/scenefx/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE.scenefx"
+}

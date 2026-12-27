@@ -1,5 +1,5 @@
-#include "mango/manage/drag_drop.h"
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/manage/drag_drop.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 static bool wsov_handle_key_impl(uint32_t sym) {
 	if (!workspace_overview_is_active_on(wsov.mon))

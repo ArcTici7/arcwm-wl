@@ -1,35 +1,35 @@
-#include "mango/overview/overview.h"
-#include "mango/animation/client.h"
-#include "mango/common/scene_node.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/draw/text-node.h"
-#include "mango/input/pointer.h"
-#include "mango/input/seat.h"
-#include "mango/layout/layout.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
+#include "arcwm/overview/overview.h"
+#include "arcwm/animation/client.h"
+#include "arcwm/common/scene_node.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/draw/text-node.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/edges.h>
 
-bool mango_overview_blocks_client_input_on(const Monitor *m) {
+bool arcwm_overview_blocks_client_input_on(const Monitor *m) {
 	return m &&
 		   (m->overview_input_blocked || m->isoverview || m->is_ws_overview);
 }
 
-void mango_overview_input_barrier_begin(Monitor *m) {
+void arcwm_overview_input_barrier_begin(Monitor *m) {
 	if (!m)
 		return;
 
 	m->overview_input_blocked = true;
 	pointer_deactivate_constraints_for_monitor(m);
-	mango_seat_pointer_clear_focus(server.seat);
+	arcwm_seat_pointer_clear_focus(server.seat);
 }
 
-void mango_overview_input_barrier_end(Monitor *m) {
+void arcwm_overview_input_barrier_end(Monitor *m) {
 	if (m)
 		m->overview_input_blocked = false;
 }
@@ -200,10 +200,10 @@ void overview_layout_card(Client *c) {
 		int dw = (int)(lw * scale_x);
 		int dh = (int)(lh * scale_y);
 
-		int cx0 = MANGO_MAX(px, vx);
-		int cy0 = MANGO_MAX(py, vy);
-		int cx1 = MANGO_MIN(px + dw, vx + vw);
-		int cy1 = MANGO_MIN(py + dh, vy + vh);
+		int cx0 = ARCWM_MAX(px, vx);
+		int cy0 = ARCWM_MAX(py, vy);
+		int cx1 = ARCWM_MIN(px + dw, vx + vw);
+		int cy1 = ARCWM_MIN(py + dh, vy + vh);
 		int cw = cx1 - cx0;
 		int ch = cy1 - cy0;
 		if (cw <= 0 || ch <= 0) {
@@ -225,7 +225,7 @@ void overview_layout_card(Client *c) {
 			wlr_scene_node_set_enabled(&entry->buffer->node, false);
 			continue;
 		}
-		mango_scene_buffer_set_geometry(entry->buffer, true, cx0, cy0, &src, cw,
+		arcwm_scene_buffer_set_geometry(entry->buffer, true, cx0, cy0, &src, cw,
 										ch, entry->buffer->filter_mode);
 	}
 

@@ -1,14 +1,14 @@
-#include "mango/input/touch.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/input/pointer.h"
-#include "mango/input/seat.h"
-#include "mango/ipc/ipc.h"
-#include "mango/manage/client.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/input/touch.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
 #include <wayland-client-core.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_compositor.h>
@@ -54,7 +54,7 @@ void touch_apply_monitor_mapping(struct wlr_touch *touch) {
 
 	wlr_cursor_map_input_to_output(server.cursor, &touch->base,
 								   target->wlr_output);
-	mango_error(true, WLR_DEBUG, "Mapping touch %s to output %s",
+	arcwm_error(true, WLR_DEBUG, "Mapping touch %s to output %s",
 				touch->base.name, target->wlr_output->name);
 }
 
@@ -114,7 +114,7 @@ void touch_emulate_move_absolute(struct wlr_touch *touch, double x, double y,
 	double dx = lx - server.cursor->x;
 	double dy = ly - server.cursor->y;
 	pointer_process_motion(time, &touch->base, dx, dy, dx, dy);
-	mango_seat_pointer_notify_frame(server.seat);
+	arcwm_seat_pointer_notify_frame(server.seat);
 }
 
 // Touch emulates mouse buttons (reuses the normal pointer button handling).
@@ -126,9 +126,9 @@ void touch_emulate_button(uint32_t button, enum wl_pointer_button_state state,
 		.time_msec = time,
 	};
 	if (!pointer_process_button_press(&ev))
-		mango_seat_pointer_notify_button(server.seat, ev.time_msec, ev.button,
+		arcwm_seat_pointer_notify_button(server.seat, ev.time_msec, ev.button,
 										 ev.state);
-	mango_seat_pointer_notify_frame(server.seat);
+	arcwm_seat_pointer_notify_frame(server.seat);
 }
 
 // X11 window surface-local coordinate mapping: with xwayland_ignore_scale, X11
@@ -186,7 +186,7 @@ void handle_cursor_touch_down(struct wl_listener *listener, void *data) {
 		// Touch protocol touch point: exit pointer emulation and clear pointer
 		// focus to avoid interference.
 		simulating_pointer_from_touch = false;
-		mango_seat_pointer_notify_clear_focus(server.seat);
+		arcwm_seat_pointer_notify_clear_focus(server.seat);
 
 		double lx, ly, sx, sy;
 		wlr_cursor_absolute_to_layout_coords(server.cursor, &event->touch->base,
@@ -205,7 +205,7 @@ void handle_cursor_touch_down(struct wl_listener *listener, void *data) {
 		wl_signal_add(&point->surface->events.destroy, &point->surface_destroy);
 		point->surface_destroy.notify = handle_touch_point_surface_destroy;
 
-		mango_seat_touch_notify_down(server.seat, point->surface,
+		arcwm_seat_touch_notify_down(server.seat, point->surface,
 									 event->time_msec, event->touch_id, sx, sy);
 	} else if (config.touch_enable_mouse_emulation &&
 			   !simulating_pointer_from_touch) {
@@ -249,7 +249,7 @@ void handle_cursor_touch_motion(struct wl_listener *listener, void *data) {
 
 			touch_apply_xwayland_scale(point->surface, &sx, &sy);
 
-			mango_seat_touch_notify_motion(server.seat, event->time_msec,
+			arcwm_seat_touch_notify_motion(server.seat, event->time_msec,
 										   event->touch_id, sx, sy);
 		} else if (config.touch_enable_mouse_emulation &&
 				   simulating_pointer_from_touch &&
@@ -279,7 +279,7 @@ void handle_cursor_touch_up(struct wl_listener *listener, void *data) {
 			continue;
 
 		if (point->touch_protocol && point->surface) {
-			mango_seat_touch_notify_up(server.seat, event->time_msec,
+			arcwm_seat_touch_notify_up(server.seat, event->time_msec,
 									   event->touch_id);
 			wl_list_remove(&point->surface_destroy.link);
 		} else if (config.touch_enable_mouse_emulation &&
@@ -326,7 +326,7 @@ void handle_cursor_touch_cancel(struct wl_listener *listener, void *data) {
 			struct wlr_touch_point *seat_point =
 				wlr_seat_touch_get_point(server.seat, event->touch_id);
 			if (seat_point && seat_point->client)
-				mango_seat_touch_notify_cancel(server.seat, seat_point->client);
+				arcwm_seat_touch_notify_cancel(server.seat, seat_point->client);
 			wl_list_remove(&point->surface_destroy.link);
 		} else if (config.touch_enable_mouse_emulation &&
 				   simulating_pointer_from_touch &&
@@ -347,9 +347,9 @@ void handle_cursor_touch_frame(struct wl_listener *listener, void *data) {
 	// Sends a pointer frame during pointer emulation; otherwise sends a touch
 	// frame.
 	if (simulating_pointer_from_touch)
-		mango_seat_pointer_notify_frame(server.seat);
+		arcwm_seat_pointer_notify_frame(server.seat);
 	else
-		mango_seat_touch_notify_frame(server.seat);
+		arcwm_seat_touch_notify_frame(server.seat);
 }
 
 // Clears all in-progress touch points; releases the left mouse button first

@@ -1,33 +1,33 @@
 /*
  * See LICENSE file for copyright and license details.
  */
-#include "mango/animation/common.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/config/error_nag.h"
-#include "mango/config/parse.h"
-#include "mango/config/watcher.h"
-#include "mango/dispatch/bind.h"
-#include "mango/draw/text-node.h"
-#include "mango/ext-protocol/ext-workspace.h"
-#include "mango/ext-protocol/foreign-toplevel.h"
-#include "mango/ext-protocol/hdr.h"
-#include "mango/ext-protocol/tearing.h"
-#include "mango/ext-protocol/text-input.h"
-#include "mango/ext-protocol/xdg-activation.h"
-#include "mango/ext-protocol/xdg-output.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/input/tablet.h"
-#include "mango/input/trackpad.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/throttle.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/error_nag.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/config/watcher.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/draw/text-node.h"
+#include "arcwm/ext-protocol/ext-workspace.h"
+#include "arcwm/ext-protocol/foreign-toplevel.h"
+#include "arcwm/ext-protocol/hdr.h"
+#include "arcwm/ext-protocol/tearing.h"
+#include "arcwm/ext-protocol/text-input.h"
+#include "arcwm/ext-protocol/xdg-activation.h"
+#include "arcwm/ext-protocol/xdg-output.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/tablet.h"
+#include "arcwm/input/trackpad.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/throttle.h"
 #include "wlr/util/box.h"
 #include <fcntl.h>
 #include <getopt.h>
@@ -138,14 +138,14 @@ static void restore_nofile_limit(void) {
 	if (original_nofile_rlimit.rlim_cur == 0)
 		return;
 	if (setrlimit(RLIMIT_NOFILE, &original_nofile_rlimit) != 0)
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to restore max open files limit: "
 					"setrlimit(NOFILE) failed");
 }
 
 static void increase_nofile_limit(void) {
 	if (getrlimit(RLIMIT_NOFILE, &original_nofile_rlimit) != 0) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to bump max open files limit: "
 					"getrlimit(NOFILE) failed");
 		return;
@@ -154,10 +154,10 @@ static void increase_nofile_limit(void) {
 	struct rlimit new_rlimit = original_nofile_rlimit;
 	new_rlimit.rlim_cur = new_rlimit.rlim_max;
 	if (setrlimit(RLIMIT_NOFILE, &new_rlimit) != 0) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to bump max open files limit: "
 					"setrlimit(NOFILE) failed");
-		mango_error(true, WLR_INFO, "Running with %d max open files",
+		arcwm_error(true, WLR_INFO, "Running with %d max open files",
 					(int)original_nofile_rlimit.rlim_cur);
 		return;
 	}
@@ -268,14 +268,14 @@ void cleanup(void) {
 	wlr_backend_destroy(server.backend);
 	/* Backend teardown destroys outputs and may still focus a client. Keep the
 	 * relay alive until all output destroy callbacks have completed. */
-	mango_im_relay_finish(server.input_method_relay);
+	arcwm_im_relay_finish(server.input_method_relay);
 
 	wl_display_destroy(server.display);
 	/* Destroy after the wayland display (when the monitors are already
 	   destroyed) to avoid destroying them with an invalid scene output. */
 	wlr_scene_node_destroy(&server.scene->tree.node);
 
-	mango_text_global_finish();
+	arcwm_text_global_finish();
 }
 
 void handle_quit_signal(int32_t signo) { quit(NULL); }
@@ -288,19 +288,19 @@ static char *env_vars[] = {
 	"XDG_SESSION_TYPE",
 	"XCURSOR_THEME",
 	"XCURSOR_SIZE",
-	"MANGO_INSTANCE_SIGNATURE",
+	"ARCWM_INSTANCE_SIGNATURE",
 	NULL,
 };
 
 void set_activation_env() {
 	if (!getenv("DBUS_SESSION_BUS_ADDRESS")) {
-		mango_error(true, WLR_INFO,
+		arcwm_error(true, WLR_INFO,
 					"Not updating dbus execution environment: "
 					"DBUS_SESSION_BUS_ADDRESS not set");
 		return;
 	}
 
-	mango_error(true, WLR_INFO, "Updating dbus execution environment");
+	arcwm_error(true, WLR_INFO, "Updating dbus execution environment");
 
 	char *env_keys = join_strings(env_vars, " ");
 
@@ -308,7 +308,7 @@ void set_activation_env() {
 	const char *arg1 = env_keys;
 	char *cmd1 = string_printf("dbus-update-activation-environment %s", arg1);
 	if (!cmd1) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn(&(Arg){.v = cmd1});
@@ -323,10 +323,10 @@ void set_activation_env() {
 	const char *action = "import-environment";
 	char *cmd2 = string_printf("systemctl --user %s %s; "
 							   "systemctl --user --no-block start "
-							   "mango-session.target",
+							   "arcwm-session.target",
 							   action, env_keys);
 	if (!cmd2) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd2});
@@ -338,29 +338,29 @@ cleanup:
 
 void unset_activation_env(void) {
 	if (!getenv("DBUS_SESSION_BUS_ADDRESS")) {
-		mango_error(true, WLR_INFO,
+		arcwm_error(true, WLR_INFO,
 					"Not clearing dbus execution environment: "
 					"DBUS_SESSION_BUS_ADDRESS not set");
 		return;
 	}
 
-	mango_error(true, WLR_INFO, "Clearing dbus execution environment");
+	arcwm_error(true, WLR_INFO, "Clearing dbus execution environment");
 
 	char *env_keys = join_strings(env_vars, " ");
 	char *env_unset_keys = join_strings_with_suffix(env_vars, "=", " ");
 	if (!env_keys || !env_unset_keys) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 
 	/* These are fired off asynchronously: doing them synchronously (blocking
-	 * on the child) deadlocks when mango itself belongs to the systemd user
-	 * session, because stopping graphical-session.target then waits for mango
-	 * to exit while mango waits for the command to finish. */
+	 * on the child) deadlocks when arcwm itself belongs to the systemd user
+	 * session, because stopping graphical-session.target then waits for arcwm
+	 * to exit while arcwm waits for the command to finish. */
 	char *cmd0 = string_printf(
 		"systemctl --user --no-block stop graphical-session.target");
 	if (!cmd0) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd0});
@@ -369,7 +369,7 @@ void unset_activation_env(void) {
 	char *cmd1 =
 		string_printf("systemctl --user unset-environment %s", env_keys);
 	if (!cmd1) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd1});
@@ -378,7 +378,7 @@ void unset_activation_env(void) {
 	char *cmd2 =
 		string_printf("dbus-update-activation-environment %s", env_unset_keys);
 	if (!cmd2) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd2});
@@ -426,7 +426,7 @@ void run(char *startup_cmd, int readiness_fd) {
 	}
 
 	/* Mark stdout as non-blocking to avoid people who does not close stdin
-	 * nor consumes it in their startup script getting mango frozen */
+	 * nor consumes it in their startup script getting arcwm frozen */
 	if (fd_set_nonblock(STDOUT_FILENO) < 0)
 		close(STDOUT_FILENO);
 
@@ -465,7 +465,7 @@ void run(char *startup_cmd, int readiness_fd) {
 }
 
 void setup(void) {
-	setenv("XDG_CURRENT_DESKTOP", "mango", 1);
+	setenv("XDG_CURRENT_DESKTOP", "arcwm", 1);
 	setenv("_JAVA_AWT_WM_NONREPARENTING", "1", 1);
 
 	parse_config();
@@ -499,7 +499,7 @@ void setup(void) {
 	server.display = wl_display_create();
 
 	wl_display_set_default_max_buffer_size(server.display, 1024 * 1024);
-	wl_display_set_global_filter(server.display, mango_global_filter, NULL);
+	wl_display_set_global_filter(server.display, arcwm_global_filter, NULL);
 
 	server.event_loop = wl_display_get_event_loop(server.display);
 
@@ -521,7 +521,7 @@ void setup(void) {
 
 	server.headless_backend = wlr_headless_backend_create(server.event_loop);
 	if (!server.headless_backend) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to create secondary headless backend");
 	} else {
 		wlr_multi_backend_add(server.backend, server.headless_backend);
@@ -579,7 +579,7 @@ void setup(void) {
 		if (cm) {
 			wlr_scene_set_color_manager_v1(server.scene, cm);
 		} else {
-			mango_error(true, WLR_ERROR, "unable to create color manager");
+			arcwm_error(true, WLR_ERROR, "unable to create color manager");
 		}
 	}
 
@@ -891,7 +891,7 @@ void setup(void) {
 	server.text_input_manager =
 		wlr_text_input_manager_v3_create(server.display);
 
-	server.input_method_relay = mango_im_relay_create();
+	server.input_method_relay = arcwm_im_relay_create();
 
 	server.drm_lease_manager =
 		wlr_drm_lease_v1_manager_create(server.display, server.backend);
@@ -899,9 +899,9 @@ void setup(void) {
 		wl_signal_add(&server.drm_lease_manager->events.request,
 					  &server.drm_lease_request_listener);
 	} else {
-		mango_error(true, WLR_DEBUG,
+		arcwm_error(true, WLR_DEBUG,
 					"Failed to create wlr_drm_lease_device_v1.");
-		mango_error(true, WLR_INFO, "VR will not be available.");
+		arcwm_error(true, WLR_INFO, "VR will not be available.");
 	}
 
 	// Create the toplevel manager handle.
@@ -929,7 +929,7 @@ void setup(void) {
 
 		setenv("DISPLAY", server.xwayland->display_name, 1);
 	} else {
-		mango_error(
+		arcwm_error(
 			true, WLR_ERROR,
 			"failed to setup XWayland X server, continuing without it\n");
 	}
@@ -951,7 +951,7 @@ int32_t main(int32_t argc, char *argv[]) {
 		} else if (c == 'd') {
 			server.cli_debug_log = true;
 		} else if (c == 'v') {
-			printf("mango " VERSION "\n");
+			printf("arcwm " VERSION "\n");
 			return EXIT_SUCCESS;
 		} else if (c == 'c') {
 			snprintf(server.cli_config_path, sizeof(server.cli_config_path),
@@ -985,10 +985,10 @@ int32_t main(int32_t argc, char *argv[]) {
 	cleanup();
 	return EXIT_SUCCESS;
 usage:
-	printf("Usage: mango [OPTIONS]\n"
+	printf("Usage: arcwm [OPTIONS]\n"
 		   "\n"
 		   "Options:\n"
-		   "  -v             Show mango version\n"
+		   "  -v             Show arcwm version\n"
 		   "  -d             Enable debug log\n"
 		   "  -c <file>      Use custom configuration file\n"
 		   "  -s <command>   Execute startup command\n"

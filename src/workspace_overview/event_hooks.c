@@ -1,5 +1,5 @@
-#include "mango/input/seat.h"
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 double wsov_elapsed_ms(const struct timespec *start) {
 	struct timespec now;
@@ -80,7 +80,7 @@ void wsov_process_frame(void) {
 			curve, wsov.closing ? config.animation_duration_wsov_close
 								: config.animation_duration_wsov_open);
 		double t = wsov_elapsed_ms(&wsov.animation_start) /
-				   MANGO_MAX(1.0, (double)duration);
+				   ARCWM_MAX(1.0, (double)duration);
 		t = fmax(0.0, fmin(1.0, t));
 		double eased = animation_curve_ease(curve, t);
 		wsov.progress = wsov.animation_from +
@@ -231,8 +231,8 @@ void workspace_overview_client_added(Client *c) {
 		c->wsov_hidden = true;
 		client_update_visibility(c);
 	}
-	mango_seat_pointer_clear_focus(server.seat);
-	mango_seat_keyboard_notify_clear_focus(server.seat);
+	arcwm_seat_pointer_clear_focus(server.seat);
+	arcwm_seat_keyboard_notify_clear_focus(server.seat);
 	wsov_refresh_workspace_or_rebuild(wsov_client_tags(c));
 	if (workspace_overview_is_active_on(c->mon) && !wsov.closing) {
 		wsov_rebuild_live_projection();

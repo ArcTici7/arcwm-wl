@@ -1,9 +1,9 @@
-#include "mango/layout/scroll.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/layout/scroll.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 
 /* Gets or creates the scroller state for a given tag of the specified monitor.
  */

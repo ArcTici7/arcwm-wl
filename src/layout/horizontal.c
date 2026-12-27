@@ -1,9 +1,9 @@
-#include "mango/layout/horizontal.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
+#include "arcwm/layout/horizontal.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
 
 void tile(Monitor *m) {
 	int32_t i, n = 0, h, r, ie = server.enable_gaps, mw, my, ty;
@@ -69,7 +69,7 @@ void tile(Monitor *m) {
 		if (!VISIBLEON(c, m) || !ISFAKETILED(c))
 			continue;
 		if (i < m->pertag->nmasters[get_mon_curtag(m)]) {
-			r = MANGO_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
+			r = ARCWM_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
 			if (c->master_inner_per > 0.0f) {
 				h = master_surplus_height * c->master_inner_per /
 					master_surplus_ratio;
@@ -188,7 +188,7 @@ void right_tile(Monitor *m) {
 		if (!VISIBLEON(c, m) || !ISFAKETILED(c))
 			continue;
 		if (i < m->pertag->nmasters[get_mon_curtag(m)]) {
-			r = MANGO_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
+			r = ARCWM_MIN(n, m->pertag->nmasters[get_mon_curtag(m)]) - i;
 			if (c->master_inner_per > 0.0f) {
 				h = master_surplus_height * c->master_inner_per /
 					master_surplus_ratio;
@@ -379,7 +379,7 @@ void center_tile(Monitor *m) {
 
 		if (i < nmasters) {
 			// Master-area windows.
-			r = MANGO_MIN(n, nmasters) - i;
+			r = ARCWM_MIN(n, nmasters) - i;
 			if (c->master_inner_per > 0.0f) {
 				h = master_surplus_height * c->master_inner_per /
 					master_surplus_ratio;
@@ -575,7 +575,7 @@ void deck(Monitor *m) {
 		if (i < nmasters) {
 			c->master_mfact_per = mfact;
 			int32_t h = (m->w.height - 2 * cur_gappov - my) /
-						(MANGO_MIN(n, nmasters) - i);
+						(ARCWM_MIN(n, nmasters) - i);
 			client_tile_resize(c,
 							   (struct wlr_box){.x = m->w.x + cur_gappoh,
 												.y = m->w.y + cur_gappov + my,

@@ -1,7 +1,7 @@
-#include "mango/input/seat.h"
-#include "mango/common/server.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/common/server.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 #include <wlr/types/wlr_input_method_v2.h>
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
@@ -35,17 +35,17 @@ tablet_tool_focus_is_overview_client(struct wlr_tablet_v2_tablet_tool *tool) {
 		   seat_surface_is_overview_client(tool->focused_surface);
 }
 
-void mango_seat_pointer_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_pointer_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_pointer_clear_focus(seat);
 }
 
-void mango_seat_pointer_notify_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_pointer_notify_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_pointer_notify_clear_focus(seat);
 }
 
-void mango_seat_pointer_notify_enter(struct wlr_seat *seat,
+void arcwm_seat_pointer_notify_enter(struct wlr_seat *seat,
 									 struct wlr_surface *surface, double sx,
 									 double sy) {
 	if (!seat)
@@ -59,13 +59,13 @@ void mango_seat_pointer_notify_enter(struct wlr_seat *seat,
 	wlr_seat_pointer_notify_enter(seat, surface, sx, sy);
 }
 
-void mango_seat_pointer_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_pointer_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
 									  double sx, double sy) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_notify_motion(seat, time_msec, sx, sy);
 }
 
-uint32_t mango_seat_pointer_notify_button(struct wlr_seat *seat,
+uint32_t arcwm_seat_pointer_notify_button(struct wlr_seat *seat,
 										  uint32_t time_msec, uint32_t button,
 										  enum wl_pointer_button_state state) {
 	if (!seat || seat_pointer_focus_is_overview_client(seat))
@@ -73,7 +73,7 @@ uint32_t mango_seat_pointer_notify_button(struct wlr_seat *seat,
 	return wlr_seat_pointer_notify_button(seat, time_msec, button, state);
 }
 
-void mango_seat_pointer_notify_axis(
+void arcwm_seat_pointer_notify_axis(
 	struct wlr_seat *seat, uint32_t time_msec, enum wl_pointer_axis orientation,
 	double value, int32_t value_discrete, enum wl_pointer_axis_source source,
 	enum wl_pointer_axis_relative_direction relative_direction) {
@@ -83,22 +83,22 @@ void mango_seat_pointer_notify_axis(
 									 relative_direction);
 }
 
-void mango_seat_pointer_notify_frame(struct wlr_seat *seat) {
+void arcwm_seat_pointer_notify_frame(struct wlr_seat *seat) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_notify_frame(seat);
 }
 
-void mango_seat_pointer_warp(struct wlr_seat *seat, double sx, double sy) {
+void arcwm_seat_pointer_warp(struct wlr_seat *seat, double sx, double sy) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_warp(seat, sx, sy);
 }
 
-void mango_seat_keyboard_notify_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_keyboard_notify_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_keyboard_notify_clear_focus(seat);
 }
 
-void mango_seat_keyboard_notify_enter(
+void arcwm_seat_keyboard_notify_enter(
 	struct wlr_seat *seat, struct wlr_surface *surface,
 	const uint32_t keycodes[], size_t num_keycodes,
 	const struct wlr_keyboard_modifiers *modifiers) {
@@ -107,7 +107,7 @@ void mango_seat_keyboard_notify_enter(
 									   modifiers);
 }
 
-void mango_seat_keyboard_enter(struct wlr_seat *seat,
+void arcwm_seat_keyboard_enter(struct wlr_seat *seat,
 							   struct wlr_surface *surface,
 							   const uint32_t keycodes[], size_t num_keycodes,
 							   const struct wlr_keyboard_modifiers *modifiers) {
@@ -116,31 +116,31 @@ void mango_seat_keyboard_enter(struct wlr_seat *seat,
 								modifiers);
 }
 
-void mango_seat_keyboard_notify_key(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_keyboard_notify_key(struct wlr_seat *seat, uint32_t time_msec,
 									uint32_t key, uint32_t state) {
 	if (seat)
 		wlr_seat_keyboard_notify_key(seat, time_msec, key, state);
 }
 
-void mango_seat_keyboard_notify_modifiers(
+void arcwm_seat_keyboard_notify_modifiers(
 	struct wlr_seat *seat, const struct wlr_keyboard_modifiers *modifiers) {
 	if (seat)
 		wlr_seat_keyboard_notify_modifiers(seat, modifiers);
 }
 
-void mango_seat_keyboard_send_key(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_keyboard_send_key(struct wlr_seat *seat, uint32_t time_msec,
 								  uint32_t key, uint32_t state) {
 	if (seat)
 		wlr_seat_keyboard_send_key(seat, time_msec, key, state);
 }
 
-void mango_seat_keyboard_send_modifiers(
+void arcwm_seat_keyboard_send_modifiers(
 	struct wlr_seat *seat, const struct wlr_keyboard_modifiers *modifiers) {
 	if (seat)
 		wlr_seat_keyboard_send_modifiers(seat, modifiers);
 }
 
-uint32_t mango_seat_touch_notify_down(struct wlr_seat *seat,
+uint32_t arcwm_seat_touch_notify_down(struct wlr_seat *seat,
 									  struct wlr_surface *surface,
 									  uint32_t time_msec, int32_t touch_id,
 									  double sx, double sy) {
@@ -150,14 +150,14 @@ uint32_t mango_seat_touch_notify_down(struct wlr_seat *seat,
 									  sy);
 }
 
-uint32_t mango_seat_touch_notify_up(struct wlr_seat *seat, uint32_t time_msec,
+uint32_t arcwm_seat_touch_notify_up(struct wlr_seat *seat, uint32_t time_msec,
 									int32_t touch_id) {
 	if (!seat)
 		return 0;
 	return wlr_seat_touch_notify_up(seat, time_msec, touch_id);
 }
 
-void mango_seat_touch_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_touch_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
 									int32_t touch_id, double sx, double sy) {
 	if (!seat)
 		return;
@@ -170,13 +170,13 @@ void mango_seat_touch_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
 	wlr_seat_touch_notify_motion(seat, time_msec, touch_id, sx, sy);
 }
 
-void mango_seat_touch_notify_cancel(struct wlr_seat *seat,
+void arcwm_seat_touch_notify_cancel(struct wlr_seat *seat,
 									struct wlr_seat_client *seat_client) {
 	if (seat && seat_client)
 		wlr_seat_touch_notify_cancel(seat, seat_client);
 }
 
-void mango_seat_touch_notify_frame(struct wlr_seat *seat) {
+void arcwm_seat_touch_notify_frame(struct wlr_seat *seat) {
 	if (!seat)
 		return;
 
@@ -188,13 +188,13 @@ void mango_seat_touch_notify_frame(struct wlr_seat *seat) {
 	wlr_seat_touch_notify_frame(seat);
 }
 
-void mango_seat_touch_notify_clear_focus(struct wlr_seat *seat,
+void arcwm_seat_touch_notify_clear_focus(struct wlr_seat *seat,
 										 uint32_t time_msec, int32_t touch_id) {
 	if (seat)
 		wlr_seat_touch_notify_clear_focus(seat, time_msec, touch_id);
 }
 
-bool mango_tablet_tool_notify_proximity_in(
+bool arcwm_tablet_tool_notify_proximity_in(
 	struct wlr_tablet_v2_tablet_tool *tool, struct wlr_tablet_v2_tablet *tablet,
 	struct wlr_surface *surface) {
 	if (!tool || !tablet)
@@ -210,74 +210,74 @@ bool mango_tablet_tool_notify_proximity_in(
 	return true;
 }
 
-void mango_tablet_tool_notify_proximity_out(
+void arcwm_tablet_tool_notify_proximity_out(
 	struct wlr_tablet_v2_tablet_tool *tool) {
 	if (tool)
 		wlr_tablet_v2_tablet_tool_notify_proximity_out(tool);
 }
 
-bool mango_tablet_tool_notify_down(struct wlr_tablet_v2_tablet_tool *tool) {
+bool arcwm_tablet_tool_notify_down(struct wlr_tablet_v2_tablet_tool *tool) {
 	if (!tool || tablet_tool_focus_is_overview_client(tool))
 		return false;
 	wlr_tablet_v2_tablet_tool_notify_down(tool);
 	return true;
 }
 
-void mango_tablet_tool_notify_up(struct wlr_tablet_v2_tablet_tool *tool) {
+void arcwm_tablet_tool_notify_up(struct wlr_tablet_v2_tablet_tool *tool) {
 	if (tool)
 		wlr_tablet_v2_tablet_tool_notify_up(tool);
 }
 
-void mango_tablet_tool_notify_motion(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_motion(struct wlr_tablet_v2_tablet_tool *tool,
 									 double x, double y) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_motion(tool, x, y);
 }
 
-void mango_tablet_tool_notify_pressure(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_pressure(struct wlr_tablet_v2_tablet_tool *tool,
 									   double pressure) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_pressure(tool, pressure);
 }
 
-void mango_tablet_tool_notify_distance(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_distance(struct wlr_tablet_v2_tablet_tool *tool,
 									   double distance) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_distance(tool, distance);
 }
 
-void mango_tablet_tool_notify_tilt(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_tilt(struct wlr_tablet_v2_tablet_tool *tool,
 								   double x, double y) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_tilt(tool, x, y);
 }
 
-void mango_tablet_tool_notify_rotation(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_rotation(struct wlr_tablet_v2_tablet_tool *tool,
 									   double degrees) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_rotation(tool, degrees);
 }
 
-void mango_tablet_tool_notify_slider(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_slider(struct wlr_tablet_v2_tablet_tool *tool,
 									 double position) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_slider(tool, position);
 }
 
-void mango_tablet_tool_notify_wheel(struct wlr_tablet_v2_tablet_tool *tool,
+void arcwm_tablet_tool_notify_wheel(struct wlr_tablet_v2_tablet_tool *tool,
 									double degrees, int32_t clicks) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_wheel(tool, degrees, clicks);
 }
 
-void mango_tablet_tool_notify_button(
+void arcwm_tablet_tool_notify_button(
 	struct wlr_tablet_v2_tablet_tool *tool, uint32_t button,
 	enum zwp_tablet_pad_v2_button_state state) {
 	if (tool && !tablet_tool_focus_is_overview_client(tool))
 		wlr_tablet_v2_tablet_tool_notify_button(tool, button, state);
 }
 
-uint32_t mango_tablet_pad_notify_enter(struct wlr_tablet_v2_tablet_pad *pad,
+uint32_t arcwm_tablet_pad_notify_enter(struct wlr_tablet_v2_tablet_pad *pad,
 									   struct wlr_tablet_v2_tablet *tablet,
 									   struct wlr_surface *surface) {
 	if (!pad || !tablet || seat_surface_is_overview_client(surface))
@@ -285,21 +285,21 @@ uint32_t mango_tablet_pad_notify_enter(struct wlr_tablet_v2_tablet_pad *pad,
 	return wlr_tablet_v2_tablet_pad_notify_enter(pad, tablet, surface);
 }
 
-uint32_t mango_tablet_pad_notify_leave(struct wlr_tablet_v2_tablet_pad *pad,
+uint32_t arcwm_tablet_pad_notify_leave(struct wlr_tablet_v2_tablet_pad *pad,
 									   struct wlr_surface *surface) {
 	if (!pad || !surface)
 		return 0;
 	return wlr_tablet_v2_tablet_pad_notify_leave(pad, surface);
 }
 
-void mango_tablet_pad_notify_button(struct wlr_tablet_v2_tablet_pad *pad,
+void arcwm_tablet_pad_notify_button(struct wlr_tablet_v2_tablet_pad *pad,
 									size_t button, uint32_t time,
 									enum zwp_tablet_pad_v2_button_state state) {
 	if (pad && !seat_input_is_pointer_blocked(server.seat))
 		wlr_tablet_v2_tablet_pad_notify_button(pad, button, time, state);
 }
 
-void mango_tablet_pad_notify_strip(struct wlr_tablet_v2_tablet_pad *pad,
+void arcwm_tablet_pad_notify_strip(struct wlr_tablet_v2_tablet_pad *pad,
 								   uint32_t strip, double position, bool finger,
 								   uint32_t time) {
 	if (pad && !seat_input_is_pointer_blocked(server.seat))
@@ -307,20 +307,20 @@ void mango_tablet_pad_notify_strip(struct wlr_tablet_v2_tablet_pad *pad,
 											  time);
 }
 
-void mango_tablet_pad_notify_ring(struct wlr_tablet_v2_tablet_pad *pad,
+void arcwm_tablet_pad_notify_ring(struct wlr_tablet_v2_tablet_pad *pad,
 								  uint32_t ring, double position, bool finger,
 								  uint32_t time) {
 	if (pad && !seat_input_is_pointer_blocked(server.seat))
 		wlr_tablet_v2_tablet_pad_notify_ring(pad, ring, position, finger, time);
 }
 
-void mango_tablet_pad_notify_mode(struct wlr_tablet_v2_tablet_pad *pad,
+void arcwm_tablet_pad_notify_mode(struct wlr_tablet_v2_tablet_pad *pad,
 								  size_t group, uint32_t mode, uint32_t time) {
 	if (pad && !seat_input_is_pointer_blocked(server.seat))
 		wlr_tablet_v2_tablet_pad_notify_mode(pad, group, mode, time);
 }
 
-void mango_pointer_gestures_send_swipe_begin(
+void arcwm_pointer_gestures_send_swipe_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -328,7 +328,7 @@ void mango_pointer_gestures_send_swipe_begin(
 												 fingers);
 }
 
-void mango_pointer_gestures_send_swipe_update(
+void arcwm_pointer_gestures_send_swipe_update(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, double dx, double dy) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -336,7 +336,7 @@ void mango_pointer_gestures_send_swipe_update(
 												  dy);
 }
 
-void mango_pointer_gestures_send_swipe_end(
+void arcwm_pointer_gestures_send_swipe_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -344,7 +344,7 @@ void mango_pointer_gestures_send_swipe_end(
 											   cancelled);
 }
 
-void mango_pointer_gestures_send_pinch_begin(
+void arcwm_pointer_gestures_send_pinch_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -352,7 +352,7 @@ void mango_pointer_gestures_send_pinch_begin(
 												 fingers);
 }
 
-void mango_pointer_gestures_send_pinch_update(
+void arcwm_pointer_gestures_send_pinch_update(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, double dx, double dy, double scale, double rotation) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -360,7 +360,7 @@ void mango_pointer_gestures_send_pinch_update(
 												  dy, scale, rotation);
 }
 
-void mango_pointer_gestures_send_pinch_end(
+void arcwm_pointer_gestures_send_pinch_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -368,7 +368,7 @@ void mango_pointer_gestures_send_pinch_end(
 											   cancelled);
 }
 
-void mango_pointer_gestures_send_hold_begin(
+void arcwm_pointer_gestures_send_hold_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -376,7 +376,7 @@ void mango_pointer_gestures_send_hold_begin(
 												fingers);
 }
 
-void mango_pointer_gestures_send_hold_end(
+void arcwm_pointer_gestures_send_hold_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -384,7 +384,7 @@ void mango_pointer_gestures_send_hold_end(
 											  cancelled);
 }
 
-void mango_relative_pointer_send_relative_motion(
+void arcwm_relative_pointer_send_relative_motion(
 	struct wlr_relative_pointer_manager_v1 *manager, struct wlr_seat *seat,
 	uint64_t time_usec, double dx, double dy, double dx_unaccel,
 	double dy_unaccel) {
@@ -393,7 +393,7 @@ void mango_relative_pointer_send_relative_motion(
 			manager, seat, time_usec, dx, dy, dx_unaccel, dy_unaccel);
 }
 
-bool mango_input_method_keyboard_grab_send_key(
+bool arcwm_input_method_keyboard_grab_send_key(
 	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab, uint32_t time,
 	uint32_t key, uint32_t state) {
 	if (!keyboard_grab)
@@ -402,7 +402,7 @@ bool mango_input_method_keyboard_grab_send_key(
 	return true;
 }
 
-bool mango_input_method_keyboard_grab_send_modifiers(
+bool arcwm_input_method_keyboard_grab_send_modifiers(
 	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab,
 	struct wlr_keyboard_modifiers *modifiers) {
 	if (!keyboard_grab)

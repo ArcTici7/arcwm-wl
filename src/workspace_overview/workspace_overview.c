@@ -1,6 +1,6 @@
-#include "mango/input/seat.h"
-#include "mango/overview/overview.h"
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/overview/overview.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 struct wsov_state *wsov_current;
 
@@ -50,7 +50,7 @@ static void wsov_destroy_state(void *data) {
 	free(state);
 }
 
-#ifdef MANGO_WORKSPACE_OVERVIEW_SCENEFX
+#ifdef ARCWM_WORKSPACE_OVERVIEW_SCENEFX
 
 struct wsov_background_effects {
 	struct wlr_scene_blur *blur;
@@ -275,9 +275,9 @@ void wsov_finalize_close(uint32_t focus_tag) {
 	wsov.closing = true;
 
 	wsov_detach_frame_listener();
-	mango_overview_input_barrier_begin(m);
+	arcwm_overview_input_barrier_begin(m);
 	if (!server.exclusive_focus)
-		mango_seat_keyboard_notify_clear_focus(server.seat);
+		arcwm_seat_keyboard_notify_clear_focus(server.seat);
 	wsov_destroy_cells();
 	wsov_restore_direct_layers();
 	wsov_destroy_layer_fadeouts();
@@ -327,7 +327,7 @@ void wsov_finalize_close(uint32_t focus_tag) {
 		focus_client = client_focus_top(m);
 	/* Release the input barrier immediately before focusing the destination. */
 	m->is_ws_overview = false;
-	mango_overview_input_barrier_end(m);
+	arcwm_overview_input_barrier_end(m);
 	client_focus(focus_client, (FocusOpts){.lift = true});
 	/* Opening the overview cleared the keyboard focus, so client_focus() can no
 	 * longer see that an exclusive layer owned it. Restore the layer after the
@@ -423,9 +423,9 @@ bool wsov_open(Monitor *m, WorkspaceOverviewLayout layout) {
 	 * client surface. Active pointer locks are released as well: a cleared
 	 * pointer focus alone is not enough for games which retain a locked cursor.
 	 */
-	mango_overview_input_barrier_begin(m);
+	arcwm_overview_input_barrier_begin(m);
 	if (!server.exclusive_focus)
-		mango_seat_keyboard_notify_clear_focus(server.seat);
+		arcwm_seat_keyboard_notify_clear_focus(server.seat);
 	wsov.direct_layer_tree =
 		wlr_scene_tree_create(server.layers[LyrSpecialOverlay]);
 	if (wsov.direct_layer_tree) {

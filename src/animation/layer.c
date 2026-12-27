@@ -1,11 +1,11 @@
-#include "mango/animation/layer.h"
-#include "mango/animation/common.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/monitor.h"
-#include "mango/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/layer.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/workspace_overview/workspace_overview.h"
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output.h>
@@ -356,7 +356,7 @@ void fadeout_layer_animation_next_tick(LayerSurface *l) {
 	double percent = config.fadeout_begin_opacity -
 					 (opacity_eased_progress * config.fadeout_begin_opacity);
 
-	double opacity = MANGO_MAX(percent, 0.0f);
+	double opacity = ARCWM_MAX(percent, 0.0f);
 
 	if (config.animation_fade_out)
 		scene_snapshot_apply_opacity(l->scene, opacity);
@@ -450,7 +450,7 @@ void layer_animation_next_tick(LayerSurface *l) {
 	double opacity_eased_progress =
 		find_animation_curve_at(animation_passed, OPAFADEIN);
 
-	double opacity = MANGO_MIN(config.fadein_begin_opacity +
+	double opacity = ARCWM_MIN(config.fadein_begin_opacity +
 								   opacity_eased_progress *
 									   (1.0 - config.fadein_begin_opacity),
 							   1.0f);

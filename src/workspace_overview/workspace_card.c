@@ -1,4 +1,4 @@
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 bool wsov_scrolls_horizontally(void) {
 	return wsov.layout == WORKSPACE_OVERVIEW_SCROLL &&
@@ -87,7 +87,7 @@ void wsov_update_scroll_animation(void) {
 	double elapsed_ms = wsov_elapsed_ms(&wsov.scroll_animation_start);
 	const AnimationCurve *curve = &config.animation_curve_wsov_move;
 	double t =
-		elapsed_ms / MANGO_MAX(1.0, (double)wsov.scroll_animation_duration_ms);
+		elapsed_ms / ARCWM_MAX(1.0, (double)wsov.scroll_animation_duration_ms);
 	t = fmax(0.0, fmin(1.0, t));
 	double eased = find_animation_curve_for(t, curve);
 	wsov.scroll_offset =
@@ -128,10 +128,10 @@ bool wsov_step_scroll_workspaces(int32_t direction, uint32_t count) {
 	}
 	if (current < 0)
 		return false;
-	uint32_t offset = MANGO_MIN(count, (uint32_t)wsov.cell_count);
+	uint32_t offset = ARCWM_MIN(count, (uint32_t)wsov.cell_count);
 	int next = direction > 0
-				   ? MANGO_MIN(wsov.cell_count - 1, current + (int)offset)
-				   : MANGO_MAX(0, current - (int)offset);
+				   ? ARCWM_MIN(wsov.cell_count - 1, current + (int)offset)
+				   : ARCWM_MAX(0, current - (int)offset);
 	if (next == current)
 		return false;
 
@@ -358,7 +358,7 @@ void wsov_set_cell_box(struct wsov_cell *cell, int x, int y, int width,
 }
 
 int wsov_grid_cols(int count) {
-	return MANGO_MAX(1, (int)ceil(sqrt((double)MANGO_MAX(1, count))));
+	return ARCWM_MAX(1, (int)ceil(sqrt((double)ARCWM_MAX(1, count))));
 }
 
 void wsov_layout_grid_cells(void) {
@@ -366,37 +366,37 @@ void wsov_layout_grid_cells(void) {
 	int cols = wsov_grid_cols(n);
 	int rows = (n + cols - 1) / cols;
 	int gap = config.workspace_overview_gap;
-	int avail_w = MANGO_MAX(1, wsov.mon->m.width);
-	int avail_h = MANGO_MAX(1, wsov.mon->m.height);
+	int avail_w = ARCWM_MAX(1, wsov.mon->m.width);
+	int avail_h = ARCWM_MAX(1, wsov.mon->m.height);
 	double aspect = (double)wsov.mon->m.width / wsov.mon->m.height;
-	int cell_w = MANGO_MAX(1, (avail_w - (cols - 1) * gap) / cols);
+	int cell_w = ARCWM_MAX(1, (avail_w - (cols - 1) * gap) / cols);
 	int cell_h = (int)lround(cell_w / aspect);
-	int max_cell_h = MANGO_MAX(1, (avail_h - (rows - 1) * gap) / rows);
+	int max_cell_h = ARCWM_MAX(1, (avail_h - (rows - 1) * gap) / rows);
 	if (cell_h > max_cell_h) {
 		cell_h = max_cell_h;
 		cell_w = (int)lround(cell_h * aspect);
 	}
 	if (n == 1) {
 		int max_single_w =
-			MANGO_MIN(avail_w, MANGO_MAX(1, (int)lround(avail_w * 0.9)));
+			ARCWM_MIN(avail_w, ARCWM_MAX(1, (int)lround(avail_w * 0.9)));
 		if (cell_w > max_single_w) {
 			cell_w = max_single_w;
-			cell_h = MANGO_MAX(1, (int)lround(cell_w / aspect));
+			cell_h = ARCWM_MAX(1, (int)lround(cell_w / aspect));
 		}
 	}
-	cell_w = MANGO_MAX(2 * wsov_border_width() + 1, cell_w);
-	cell_h = MANGO_MAX(2 * wsov_border_width() + 1, cell_h);
+	cell_w = ARCWM_MAX(2 * wsov_border_width() + 1, cell_w);
+	cell_h = ARCWM_MAX(2 * wsov_border_width() + 1, cell_h);
 	int grid_h = rows * cell_h + (rows - 1) * gap;
-	int grid_y = MANGO_MAX(0, (avail_h - grid_h) / 2);
+	int grid_y = ARCWM_MAX(0, (avail_h - grid_h) / 2);
 
 	for (int i = 0; i < n; i++) {
 		int col = i % cols;
 		int row = i / cols;
 		int row_start = row * cols;
-		int row_end = MANGO_MIN(row_start + cols, n);
+		int row_end = ARCWM_MIN(row_start + cols, n);
 		int row_len = row_end - row_start;
 		int row_w = row_len * cell_w + (row_len - 1) * gap;
-		int row_x = MANGO_MAX(0, (avail_w - row_w) / 2);
+		int row_x = ARCWM_MAX(0, (avail_w - row_w) / 2);
 		int sx = row_x + col * (cell_w + gap);
 		int sy = grid_y + row * (cell_h + gap);
 		wsov_set_cell_box(&wsov.cells[i], sx, sy, cell_w, cell_h);
@@ -406,19 +406,19 @@ void wsov_layout_grid_cells(void) {
 void wsov_layout_scroll_cells(void) {
 	int n = wsov.cell_count;
 	int gap = config.workspace_overview_gap;
-	int avail_w = MANGO_MAX(1, wsov.mon->m.width);
-	int avail_h = MANGO_MAX(1, wsov.mon->m.height);
+	int avail_w = ARCWM_MAX(1, wsov.mon->m.width);
+	int avail_h = ARCWM_MAX(1, wsov.mon->m.height);
 	double aspect = (double)wsov.mon->m.width / wsov.mon->m.height;
-	int fit_w = MANGO_MAX(
+	int fit_w = ARCWM_MAX(
 		1, (int)lround(avail_w * config.workspace_overview_scroll_ratio));
-	int fit_h = MANGO_MAX(
+	int fit_h = ARCWM_MAX(
 		1, (int)lround(avail_h * config.workspace_overview_scroll_ratio));
-	int cell_w = MANGO_MIN(fit_w, MANGO_MAX(1, (int)lround(fit_h * aspect)));
-	int cell_h = MANGO_MAX(1, (int)lround(cell_w / aspect));
-	cell_w = MANGO_MAX(2 * wsov_border_width() + 1, cell_w);
-	cell_h = MANGO_MAX(2 * wsov_border_width() + 1, cell_h);
-	int center_x = MANGO_MAX(0, (avail_w - cell_w) / 2);
-	int center_y = MANGO_MAX(0, (avail_h - cell_h) / 2);
+	int cell_w = ARCWM_MIN(fit_w, ARCWM_MAX(1, (int)lround(fit_h * aspect)));
+	int cell_h = ARCWM_MAX(1, (int)lround(cell_w / aspect));
+	cell_w = ARCWM_MAX(2 * wsov_border_width() + 1, cell_w);
+	cell_h = ARCWM_MAX(2 * wsov_border_width() + 1, cell_h);
+	int center_x = ARCWM_MAX(0, (avail_w - cell_w) / 2);
+	int center_y = ARCWM_MAX(0, (avail_h - cell_h) / 2);
 
 	for (int i = 0; i < n; i++) {
 		int sx = wsov_scrolls_horizontally() ? i * (cell_w + gap) : center_x;
@@ -444,7 +444,7 @@ void wsov_update_layout_animation(void) {
 	double elapsed_ms = wsov_elapsed_ms(&wsov.layout_animation_start);
 	double eased = 0.0;
 	const AnimationCurve *curve = &config.animation_curve_wsov_move;
-	double t = elapsed_ms / MANGO_MAX(1.0, wsov.layout_animation_duration_ms);
+	double t = elapsed_ms / ARCWM_MAX(1.0, wsov.layout_animation_duration_ms);
 	t = fmax(0.0, fmin(1.0, t));
 	eased = find_animation_curve_for(t, curve);
 	bool finished = elapsed_ms >= wsov.layout_animation_duration_ms;
@@ -459,11 +459,11 @@ void wsov_update_layout_animation(void) {
 							 (cell->box.x - cell->layout_from.x) * eased),
 			.y = (int)lround(cell->layout_from.y +
 							 (cell->box.y - cell->layout_from.y) * eased),
-			.width = MANGO_MAX(
+			.width = ARCWM_MAX(
 				1, (int)lround(cell->layout_from.width +
 							   (cell->box.width - cell->layout_from.width) *
 								   eased)),
-			.height = MANGO_MAX(
+			.height = ARCWM_MAX(
 				1, (int)lround(cell->layout_from.height +
 							   (cell->box.height - cell->layout_from.height) *
 								   eased)),
@@ -483,7 +483,7 @@ void wsov_destroy_cells(void) {
 		if (cell->foreground)
 			wlr_scene_node_destroy(&cell->foreground->node);
 		wsov_release_cell_buffers(cell);
-		mango_dim_node_destroy(cell->dim);
+		arcwm_dim_node_destroy(cell->dim);
 		if (cell->frame)
 			wlr_scene_node_destroy(&cell->frame->node);
 		for (int j = 0; j < 4; j++) {
@@ -551,7 +551,7 @@ bool wsov_create_cells(void) {
 		}
 		cell->contents = wlr_scene_buffer_create(wsov.root, NULL);
 		cell->foreground = wlr_scene_buffer_create(wsov.root, NULL);
-		cell->dim = mango_dim_node_create(wsov.root, (float[4]){0, 0, 0, 0});
+		cell->dim = arcwm_dim_node_create(wsov.root, (float[4]){0, 0, 0, 0});
 		if (!cell->frame || !cell->contents || !cell->border[0] ||
 			!cell->border[1] || !cell->border[2] || !cell->border[3] ||
 			!cell->foreground || !cell->dim) {

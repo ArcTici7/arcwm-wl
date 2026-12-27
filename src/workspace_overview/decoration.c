@@ -1,4 +1,4 @@
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 float wsov_premultiplied(float component, float alpha) {
 	return component * alpha;
@@ -22,7 +22,7 @@ void wsov_update_styles_tags(uint32_t tags) {
 		bool focused = cell->tag == wsov.target_tag;
 		if (wsov.layout == WORKSPACE_OVERVIEW_SCROLL) {
 			cell->dim_enabled = false;
-			mango_dim_node_set_enabled(cell->dim, false);
+			arcwm_dim_node_set_enabled(cell->dim, false);
 			cell->borders_enabled = false;
 			for (int j = 0; j < 4; j++)
 				wlr_scene_node_set_enabled(&cell->border[j]->node, false);
@@ -31,12 +31,12 @@ void wsov_update_styles_tags(uint32_t tags) {
 				focused ? config.workspace_overview_focused_dim_opacity
 						: config.workspace_overview_unfocused_dim_opacity;
 			float dim_color[4] = {0.0f, 0.0f, 0.0f, dim_opacity};
-			mango_dim_node_set_color(cell->dim, dim_color);
-			mango_dim_node_set_box(cell->dim, cell->box.x + wsov_border_width(),
+			arcwm_dim_node_set_color(cell->dim, dim_color);
+			arcwm_dim_node_set_box(cell->dim, cell->box.x + wsov_border_width(),
 								   cell->box.y + wsov_border_width(),
 								   cell->buffer_w, cell->buffer_h);
 			cell->dim_enabled = dim_opacity > 0.0f;
-			mango_dim_node_set_enabled(cell->dim, cell->dim_enabled);
+			arcwm_dim_node_set_enabled(cell->dim, cell->dim_enabled);
 			wlr_scene_node_raise_to_top(&cell->dim->scene_buffer->node);
 			for (int j = 0; j < 4; j++) {
 				wsov_set_rect_color(cell->border[j], focused
@@ -64,7 +64,7 @@ void wsov_update_styles(void) {
 void wsov_set_dim_enabled(bool enabled) {
 	for (int i = 0; i < wsov.cell_count; i++) {
 		wsov.cells[i].dim_enabled = enabled;
-		mango_dim_node_set_enabled(wsov.cells[i].dim, enabled);
+		arcwm_dim_node_set_enabled(wsov.cells[i].dim, enabled);
 	}
 }
 

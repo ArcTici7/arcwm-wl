@@ -1,19 +1,19 @@
-#include "mango/manage/misc.h"
-#include "mango/animation/layer.h"
-#include "mango/common/log.h"
-#include "mango/common/scene_node.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/data/static_keymap.h"
-#include "mango/input/pointer.h"
-#include "mango/input/seat.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/client.h"
-#include "mango/manage/drag_drop.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/monitor.h"
-#include "mango/overview/overview.h"
-#include "mango/workspace_overview/workspace_overview.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/animation/layer.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/scene_node.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/data/static_keymap.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/drag_drop.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/overview/overview.h"
+#include "arcwm/workspace_overview/workspace_overview.h"
 
 #include <ctype.h>
 #include <drm_fourcc.h>
@@ -256,13 +256,13 @@ bool layer_ignores_focus(LayerSurface *l) {
 }
 
 void node_at_point(double x, double y, struct wlr_surface **psurface,
-				   Client **pc, LayerSurface **pl, MangoBarDecoration **bar,
+				   Client **pc, LayerSurface **pl, ArcWMBarDecoration **bar,
 				   double *nx, double *ny) {
 	struct wlr_scene_node *node = NULL;
 	struct wlr_surface *surface = NULL;
 	Client *c = NULL;
 	LayerSurface *l = NULL;
-	MangoBarDecoration *mangobar = NULL;
+	ArcWMBarDecoration *arcwmbar = NULL;
 	int32_t layer;
 	Client *ovc = NULL;
 
@@ -282,11 +282,11 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		/* Only layers_wrap carries the real layer stacking order;
 		 * layers[] are the content nodes that get inserted dynamically. */
 		node =
-			mango_scene_node_at(&server.layers_wrap[layer]->node, x, y, nx, ny);
+			arcwm_scene_node_at(&server.layers_wrap[layer]->node, x, y, nx, ny);
 		if (!node)
 			continue;
 
-		MangoSceneNode *data = mango_scene_node_find(node);
+		ArcWMSceneNode *data = arcwm_scene_node_find(node);
 
 		Monitor *cm = monitor_at_point(x, y);
 		if (cm && cm->special_dim_rect && cm->special_dim_rect->node.enabled &&
@@ -294,7 +294,7 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 			c = NULL;
 			l = NULL;
 			surface = NULL;
-			mangobar = NULL;
+			arcwmbar = NULL;
 			break;
 		}
 
@@ -315,7 +315,7 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 				l = data->owner;
 			} else if (data->type == GroupBar || data->type == TabBar ||
 					   data->type == TitleMessageBar) {
-				mangobar = data->owner;
+				arcwmbar = data->owner;
 			} else if (data->type == XDGShell || data->type == X11) {
 				c = data->owner;
 			}
@@ -341,7 +341,7 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 	if (pl)
 		*pl = l;
 	if (bar)
-		*bar = mangobar;
+		*bar = arcwmbar;
 
 	if (server.selected_monitor && server.selected_monitor->isoverview) {
 		ovc = client_at_point(x, y);
@@ -495,7 +495,7 @@ void handle_idle_inhibitor_destroy(struct wl_listener *listener, void *data) {
 }
 
 void session_lock_cleanup(SessionLock *lock, int32_t unlock) {
-	mango_seat_keyboard_notify_clear_focus(server.seat);
+	arcwm_seat_keyboard_notify_clear_focus(server.seat);
 	server.session_locked = !unlock;
 
 	if (unlock && server.locked_bg->node.enabled) {
@@ -625,7 +625,7 @@ void handle_session_destroy(struct wl_listener *listener, void *data) {
 
 	refresh_capture_shields();
 
-	mango_error(true, WLR_DEBUG, "Capture session ended, active count: %d",
+	arcwm_error(true, WLR_DEBUG, "Capture session ended, active count: %d",
 				server.active_capture_count);
 	free(tracker);
 }
@@ -663,7 +663,7 @@ capture_source_add_shm_format(struct wlr_ext_image_capture_source_v1 *source,
 	uint32_t *formats = realloc(
 		source->shm_formats, (source->shm_formats_len + 1) * sizeof(*formats));
 	if (formats == NULL) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to allocate capture source shm formats");
 		return false;
 	}
@@ -716,7 +716,7 @@ void handle_ext_image_copy_capture_new_session(struct wl_listener *listener,
 
 	struct capture_session_tracker *tracker = calloc(1, sizeof(*tracker));
 	if (!tracker) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to allocate capture session tracker");
 		return;
 	}
@@ -730,7 +730,7 @@ void handle_ext_image_copy_capture_new_session(struct wl_listener *listener,
 
 	refresh_capture_shields();
 
-	mango_error(true, WLR_DEBUG,
+	arcwm_error(true, WLR_DEBUG,
 				"New capture session started, active count: %d",
 				server.active_capture_count);
 }
@@ -759,7 +759,7 @@ void handle_drm_lease_request(struct wl_listener *listener, void *data) {
 	struct wlr_drm_lease_v1 *lease = wlr_drm_lease_request_v1_grant(req);
 
 	if (!lease) {
-		mango_error(true, WLR_ERROR, "Failed to grant lease request");
+		arcwm_error(true, WLR_ERROR, "Failed to grant lease request");
 		wlr_drm_lease_request_v1_reject(req);
 	}
 }
@@ -817,7 +817,7 @@ primary_selection_policy(struct wl_client *client) {
 	return policy;
 }
 
-bool mango_global_filter(const struct wl_client *client,
+bool arcwm_global_filter(const struct wl_client *client,
 						 const struct wl_global *global, void *data) {
 	if (client == NULL)
 		return true;
@@ -839,7 +839,7 @@ bool mango_global_filter(const struct wl_client *client,
 void handle_request_set_selection(struct wl_listener *listener, void *data) {
 	/* This event is raised by the seat when a client wants to set the
 	 * selection, usually when the user copies something. wlroots allows
-	 * compositors to ignore such requests if they so choose, but in mango we
+	 * compositors to ignore such requests if they so choose, but in arcwm we
 	 * always honor
 	 */
 	struct wlr_seat_request_set_selection_event *event = data;

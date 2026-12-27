@@ -1,4 +1,4 @@
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 struct wlr_box wsov_cell_layout_box(const struct wsov_cell *cell) {
 	if (!cell)
@@ -53,11 +53,11 @@ struct wlr_box wsov_item_display_box(const struct wsov_cell *cell,
 
 	struct wlr_box cell_box = wsov_cell_layout_box(cell);
 	double scale_x =
-		(double)MANGO_MAX(1, cell_box.width - 2 * wsov_border_width()) /
-		MANGO_MAX(1, cell->buffer_w);
+		(double)ARCWM_MAX(1, cell_box.width - 2 * wsov_border_width()) /
+		ARCWM_MAX(1, cell->buffer_w);
 	double scale_y =
-		(double)MANGO_MAX(1, cell_box.height - 2 * wsov_border_width()) /
-		MANGO_MAX(1, cell->buffer_h);
+		(double)ARCWM_MAX(1, cell_box.height - 2 * wsov_border_width()) /
+		ARCWM_MAX(1, cell->buffer_h);
 	double local_x = item->box.x - cell->box.x - wsov_border_width();
 	double local_y = item->box.y - cell->box.y - wsov_border_width();
 	int scroll_x =
@@ -69,8 +69,8 @@ struct wlr_box wsov_item_display_box(const struct wsov_cell *cell,
 			 (int)lround(local_x * scale_x),
 		.y = cell_box.y - scroll_y + wsov_border_width() +
 			 (int)lround(local_y * scale_y),
-		.width = MANGO_MAX(1, (int)lround(item->box.width * scale_x)),
-		.height = MANGO_MAX(1, (int)lround(item->box.height * scale_y)),
+		.width = ARCWM_MAX(1, (int)lround(item->box.width * scale_x)),
+		.height = ARCWM_MAX(1, (int)lround(item->box.height * scale_y)),
 	};
 }
 
@@ -80,10 +80,10 @@ struct wlr_box wsov_item_final_display_box(const struct wsov_cell *cell,
 		return (struct wlr_box){0};
 
 	struct wlr_box cell_box = cell->box;
-	int content_w = MANGO_MAX(1, cell_box.width - 2 * wsov_border_width());
-	int content_h = MANGO_MAX(1, cell_box.height - 2 * wsov_border_width());
-	double scale_x = (double)content_w / MANGO_MAX(1, wsov.mon->m.width);
-	double scale_y = (double)content_h / MANGO_MAX(1, wsov.mon->m.height);
+	int content_w = ARCWM_MAX(1, cell_box.width - 2 * wsov_border_width());
+	int content_h = ARCWM_MAX(1, cell_box.height - 2 * wsov_border_width());
+	double scale_x = (double)content_w / ARCWM_MAX(1, wsov.mon->m.width);
+	double scale_y = (double)content_h / ARCWM_MAX(1, wsov.mon->m.height);
 	double local_x = item->client->geom.x - wsov.mon->m.x;
 	double local_y = item->client->geom.y - wsov.mon->m.y;
 	int scroll_x =
@@ -95,9 +95,9 @@ struct wlr_box wsov_item_final_display_box(const struct wsov_cell *cell,
 			 (int)lround(local_x * scale_x),
 		.y = cell_box.y - scroll_y + wsov_border_width() +
 			 (int)lround(local_y * scale_y),
-		.width = MANGO_MAX(1, (int)lround(item->client->geom.width * scale_x)),
+		.width = ARCWM_MAX(1, (int)lround(item->client->geom.width * scale_x)),
 		.height =
-			MANGO_MAX(1, (int)lround(item->client->geom.height * scale_y)),
+			ARCWM_MAX(1, (int)lround(item->client->geom.height * scale_y)),
 	};
 }
 
@@ -129,8 +129,8 @@ bool wsov_get_camera_view(double progress, struct wsov_camera_view *view) {
 	int border = wsov_border_width();
 	double target_x = target_box.x + border;
 	double target_y = target_box.y + border;
-	double target_w = MANGO_MAX(1, target_box.width - 2 * border);
-	double target_h = MANGO_MAX(1, target_box.height - 2 * border);
+	double target_w = ARCWM_MAX(1, target_box.width - 2 * border);
+	double target_h = ARCWM_MAX(1, target_box.height - 2 * border);
 	double final_viewport_x =
 		wsov_scrolls_horizontally() ? wsov.scroll_offset : 0.0;
 	double final_viewport_y =
@@ -140,8 +140,8 @@ bool wsov_get_camera_view(double progress, struct wsov_camera_view *view) {
 	double viewport_h = target_h + (wsov.mon->m.height - target_h) * progress;
 	view->x = target_x + (final_viewport_x - target_x) * progress;
 	view->y = target_y + (final_viewport_y - target_y) * progress;
-	view->scale_x = (double)wsov.mon->m.width / MANGO_MAX(1.0, viewport_w);
-	view->scale_y = (double)wsov.mon->m.height / MANGO_MAX(1.0, viewport_h);
+	view->scale_x = (double)wsov.mon->m.width / ARCWM_MAX(1.0, viewport_w);
+	view->scale_y = (double)wsov.mon->m.height / ARCWM_MAX(1.0, viewport_h);
 	return true;
 }
 
@@ -153,8 +153,8 @@ struct wlr_box wsov_cell_screen_box(const struct wsov_cell *cell,
 	return (struct wlr_box){
 		.x = (int)lround((box.x - view->x) * view->scale_x),
 		.y = (int)lround((box.y - view->y) * view->scale_y),
-		.width = MANGO_MAX(1, (int)lround(box.width * view->scale_x)),
-		.height = MANGO_MAX(1, (int)lround(box.height * view->scale_y)),
+		.width = ARCWM_MAX(1, (int)lround(box.width * view->scale_x)),
+		.height = ARCWM_MAX(1, (int)lround(box.height * view->scale_y)),
 	};
 }
 
@@ -195,9 +195,9 @@ bool wsov_cell_live_content_visible(const struct wsov_cell *cell,
 		struct wlr_box box = {
 			.x = (int)lround((item->box.x - view.x) * view.scale_x),
 			.y = (int)lround((item->box.y - view.y) * view.scale_y),
-			.width = MANGO_MAX(1, (int)lround(item->box.width * view.scale_x)),
+			.width = ARCWM_MAX(1, (int)lround(item->box.width * view.scale_x)),
 			.height =
-				MANGO_MAX(1, (int)lround(item->box.height * view.scale_y)),
+				ARCWM_MAX(1, (int)lround(item->box.height * view.scale_y)),
 		};
 		if (wsov_cell_box_visible(&box))
 			return true;
@@ -220,9 +220,9 @@ bool wsov_cell_live_content_visible_in_view(
 		struct wlr_box box = {
 			.x = (int)lround((item->box.x - view->x) * view->scale_x),
 			.y = (int)lround((item->box.y - view->y) * view->scale_y),
-			.width = MANGO_MAX(1, (int)lround(item->box.width * view->scale_x)),
+			.width = ARCWM_MAX(1, (int)lround(item->box.width * view->scale_x)),
 			.height =
-				MANGO_MAX(1, (int)lround(item->box.height * view->scale_y)),
+				ARCWM_MAX(1, (int)lround(item->box.height * view->scale_y)),
 		};
 		if (wsov_cell_box_visible(&box))
 			return true;
@@ -438,18 +438,18 @@ void wsov_apply_camera(double progress) {
 		double y = (cell_box.y - view.y) * view.scale_y;
 
 		wsov_place_rect_clipped(cell->frame, (int)lround(x), (int)lround(y),
-								MANGO_MAX(1, (int)lround(width)),
-								MANGO_MAX(1, (int)lround(height)), true);
+								ARCWM_MAX(1, (int)lround(width)),
+								ARCWM_MAX(1, (int)lround(height)), true);
 		int content_x = (int)lround(
 			(cell_box.x + wsov_border_width() - view.x) * view.scale_x);
 		int content_y = (int)lround(
 			(cell_box.y + wsov_border_width() - view.y) * view.scale_y);
-		int content_w = MANGO_MAX(
+		int content_w = ARCWM_MAX(
 			1,
-			(int)lround(MANGO_MAX(1, cell_box.width - 2 * wsov_border_width()) *
+			(int)lround(ARCWM_MAX(1, cell_box.width - 2 * wsov_border_width()) *
 						view.scale_x));
 		int content_h =
-			MANGO_MAX(1, (int)lround(MANGO_MAX(1, cell_box.height -
+			ARCWM_MAX(1, (int)lround(ARCWM_MAX(1, cell_box.height -
 													  2 * wsov_border_width()) *
 									 view.scale_y));
 		wsov_place_buffer_clipped(cell->contents, NULL, content_x, content_y,
@@ -460,17 +460,17 @@ void wsov_apply_camera(double progress) {
 		if (!cell->dim_enabled ||
 			!wsov_intersect_monitor(content_x, content_y, content_w, content_h,
 									&dim_visible)) {
-			mango_dim_node_set_enabled(cell->dim, false);
+			arcwm_dim_node_set_enabled(cell->dim, false);
 		} else {
-			mango_dim_node_set_enabled(cell->dim, true);
-			mango_dim_node_set_box(cell->dim, dim_visible.x, dim_visible.y,
+			arcwm_dim_node_set_enabled(cell->dim, true);
+			arcwm_dim_node_set_box(cell->dim, dim_visible.x, dim_visible.y,
 								   dim_visible.width, dim_visible.height);
 		}
-		int frame_w = MANGO_MAX(1, (int)lround(width));
-		int frame_h = MANGO_MAX(1, (int)lround(height));
+		int frame_w = ARCWM_MAX(1, (int)lround(width));
+		int frame_h = ARCWM_MAX(1, (int)lround(height));
 		int border_w =
 			wsov_border_width() > 0
-				? MANGO_MAX(1, (int)lround(wsov_border_width() *
+				? ARCWM_MAX(1, (int)lround(wsov_border_width() *
 										   fmin(view.scale_x, view.scale_y)))
 				: 0;
 		int frame_x = (int)lround(x);
@@ -488,23 +488,23 @@ void wsov_apply_camera(double progress) {
 		for (int j = 0; j < cell->layer_count; j++) {
 			struct wsov_layer_preview *preview = &cell->layers[j];
 			double local_scale_x =
-				(double)content_w / MANGO_MAX(1, wsov.mon->m.width);
+				(double)content_w / ARCWM_MAX(1, wsov.mon->m.width);
 			double local_scale_y =
-				(double)content_h / MANGO_MAX(1, wsov.mon->m.height);
+				(double)content_h / ARCWM_MAX(1, wsov.mon->m.height);
 			int px =
 				(int)lround(content_x + preview->workspace_x * local_scale_x);
 			int py =
 				(int)lround(content_y + preview->workspace_y * local_scale_y);
 			wsov_place_buffer_clipped(
 				preview->node, &preview->src_box, px, py,
-				MANGO_MAX(1, (int)lround(preview->width * local_scale_x)),
-				MANGO_MAX(1, (int)lround(preview->height * local_scale_y)));
+				ARCWM_MAX(1, (int)lround(preview->width * local_scale_x)),
+				ARCWM_MAX(1, (int)lround(preview->height * local_scale_y)));
 			if (server.active_capture_count > 0 &&
 				preview->layer->shield_when_capture) {
 				int preview_w =
-					MANGO_MAX(1, (int)lround(preview->width * local_scale_x));
+					ARCWM_MAX(1, (int)lround(preview->width * local_scale_x));
 				int preview_h =
-					MANGO_MAX(1, (int)lround(preview->height * local_scale_y));
+					ARCWM_MAX(1, (int)lround(preview->height * local_scale_y));
 				wsov_place_rect_clipped(preview->shield, px, py, preview_w,
 										preview_h, true);
 				wlr_scene_node_raise_to_top(&preview->shield->node);

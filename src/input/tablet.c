@@ -1,15 +1,15 @@
-#include "mango/input/tablet.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/input/pointer.h"
-#include "mango/input/seat.h"
-#include "mango/ipc/ipc.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/input/tablet.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
 #include <stdlib.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_compositor.h>
@@ -20,7 +20,7 @@
 void tablet_create(struct wlr_input_device *device) {
 	struct Tablet *tablet = calloc(1, sizeof(struct Tablet));
 	if (!tablet) {
-		mango_error(true, WLR_ERROR, "could not allocate tablet");
+		arcwm_error(true, WLR_ERROR, "could not allocate tablet");
 		return;
 	}
 
@@ -116,7 +116,7 @@ void handle_tablet_pad_attach(struct wl_listener *listener, void *data) {
 void tablet_pad_create(struct wlr_input_device *device) {
 	struct TabletPad *tablet_pad = calloc(1, sizeof(struct TabletPad));
 	if (!tablet_pad) {
-		mango_error(true, WLR_ERROR, "could not allocate tablet_pad");
+		arcwm_error(true, WLR_ERROR, "could not allocate tablet_pad");
 		return;
 	}
 
@@ -125,7 +125,7 @@ void tablet_pad_create(struct wlr_input_device *device) {
 		wlr_tablet_pad_create(server.tablet_manager, server.seat, device);
 
 	if (!tablet_pad->pad_v2) {
-		mango_error(true, WLR_ERROR, "could not create tablet_pad_v2 wrapper");
+		arcwm_error(true, WLR_ERROR, "could not create tablet_pad_v2 wrapper");
 		free(tablet_pad);
 		return;
 	}
@@ -271,10 +271,10 @@ void tablet_tool_motion(struct TabletTool *tool, bool change_x, bool change_y,
 
 	if (surface != tool->curr_surface) {
 		if (tool->curr_surface) {
-			mango_tablet_tool_notify_proximity_out(tool->tool_v2);
+			arcwm_tablet_tool_notify_proximity_out(tool->tool_v2);
 			wl_list_for_each(tablet_pad, &server.tablet_pads, link) {
 				if (tablet_pad->tablet && tablet_pad->tablet == tablet)
-					mango_tablet_pad_notify_leave(tablet_pad->pad_v2,
+					arcwm_tablet_pad_notify_leave(tablet_pad->pad_v2,
 												  tool->curr_surface);
 			}
 			wl_list_remove(&tool->surface_destroy.link);
@@ -283,10 +283,10 @@ void tablet_tool_motion(struct TabletTool *tool, bool change_x, bool change_y,
 		if (surface) {
 			wl_list_for_each(tablet_pad, &server.tablet_pads, link) {
 				if (tablet_pad->tablet && tablet_pad->tablet == tablet)
-					mango_tablet_pad_notify_enter(tablet_pad->pad_v2,
+					arcwm_tablet_pad_notify_enter(tablet_pad->pad_v2,
 												  tablet->tablet_v2, surface);
 			}
-			entered = mango_tablet_tool_notify_proximity_in(
+			entered = arcwm_tablet_tool_notify_proximity_in(
 				tool->tool_v2, tablet->tablet_v2, surface);
 			if (entered)
 				wl_signal_add(&surface->events.destroy, &tool->surface_destroy);
@@ -305,7 +305,7 @@ void tablet_tool_motion(struct TabletTool *tool, bool change_x, bool change_y,
 #endif
 
 	if (tool->curr_surface)
-		mango_tablet_tool_notify_motion(tool->tool_v2, sx, sy);
+		arcwm_tablet_tool_notify_motion(tool->tool_v2, sx, sy);
 
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 	pointer_cursor_activity();
@@ -319,7 +319,7 @@ void handle_tablet_tool_proximity(struct wl_listener *listener, void *data) {
 	if (!tool) {
 		tool = calloc(1, sizeof(struct TabletTool));
 		if (!tool) {
-			mango_error(true, WLR_ERROR, "could not allocate tablet_tool");
+			arcwm_error(true, WLR_ERROR, "could not allocate tablet_tool");
 			return;
 		}
 		tool->tool_v2 = wlr_tablet_tool_create(server.tablet_manager,
@@ -341,14 +341,14 @@ void handle_tablet_tool_proximity(struct wl_listener *listener, void *data) {
 		if (target) {
 			wlr_cursor_map_input_to_output(server.cursor, &event->tablet->base,
 										   target->wlr_output);
-			mango_error(true, WLR_DEBUG, "Mapping tablet %s to output %s",
+			arcwm_error(true, WLR_DEBUG, "Mapping tablet %s to output %s",
 						event->tablet->base.name, target->wlr_output->name);
 		}
 	}
 
 	switch (event->state) {
 	case WLR_TABLET_TOOL_PROXIMITY_OUT:
-		mango_tablet_tool_notify_proximity_out(tool->tool_v2);
+		arcwm_tablet_tool_notify_proximity_out(tool->tool_v2);
 		if (tool->curr_surface)
 			wl_list_remove(&tool->surface_destroy.link);
 		tool->curr_surface = NULL;
@@ -370,24 +370,24 @@ void handle_tablet_tool_axis(struct wl_listener *listener, void *data) {
 					   event->y, event->dx, event->dy);
 
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_PRESSURE)
-		mango_tablet_tool_notify_pressure(tool->tool_v2, event->pressure);
+		arcwm_tablet_tool_notify_pressure(tool->tool_v2, event->pressure);
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_DISTANCE)
-		mango_tablet_tool_notify_distance(tool->tool_v2, event->distance);
+		arcwm_tablet_tool_notify_distance(tool->tool_v2, event->distance);
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_TILT_X)
 		tool->tilt_x = event->tilt_x;
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_TILT_Y)
 		tool->tilt_y = event->tilt_y;
 	if (event->updated_axes &
 		(WLR_TABLET_TOOL_AXIS_TILT_X | WLR_TABLET_TOOL_AXIS_TILT_Y)) {
-		mango_tablet_tool_notify_tilt(tool->tool_v2, tool->tilt_x,
+		arcwm_tablet_tool_notify_tilt(tool->tool_v2, tool->tilt_x,
 									  tool->tilt_y);
 	}
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_ROTATION)
-		mango_tablet_tool_notify_rotation(tool->tool_v2, event->rotation);
+		arcwm_tablet_tool_notify_rotation(tool->tool_v2, event->rotation);
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_SLIDER)
-		mango_tablet_tool_notify_slider(tool->tool_v2, event->slider);
+		arcwm_tablet_tool_notify_slider(tool->tool_v2, event->slider);
 	if (event->updated_axes & WLR_TABLET_TOOL_AXIS_WHEEL)
-		mango_tablet_tool_notify_wheel(tool->tool_v2, event->wheel_delta, 0);
+		arcwm_tablet_tool_notify_wheel(tool->tool_v2, event->wheel_delta, 0);
 }
 
 void handle_tablet_tool_button(struct wl_listener *listener, void *data) {
@@ -395,7 +395,7 @@ void handle_tablet_tool_button(struct wl_listener *listener, void *data) {
 	struct TabletTool *tool = event->tool->data;
 	if (!tool)
 		return;
-	mango_tablet_tool_notify_button(
+	arcwm_tablet_tool_notify_button(
 		tool->tool_v2, event->button,
 		(enum zwp_tablet_pad_v2_button_state)event->state);
 }
@@ -418,17 +418,17 @@ void handle_tablet_tool_tip(struct wl_listener *listener, void *data) {
 		return;
 
 	if (!tool->curr_surface) {
-		mango_seat_pointer_notify_button(server.seat, fakeptrbtnevent.time_msec,
+		arcwm_seat_pointer_notify_button(server.seat, fakeptrbtnevent.time_msec,
 										 fakeptrbtnevent.button,
 										 fakeptrbtnevent.state);
 		return;
 	}
 
 	if (event->state == WLR_TABLET_TOOL_TIP_UP) {
-		mango_tablet_tool_notify_up(tool->tool_v2);
+		arcwm_tablet_tool_notify_up(tool->tool_v2);
 		return;
 	}
 
-	if (mango_tablet_tool_notify_down(tool->tool_v2))
+	if (arcwm_tablet_tool_notify_down(tool->tool_v2))
 		wlr_tablet_tool_v2_start_implicit_grab(tool->tool_v2);
 }

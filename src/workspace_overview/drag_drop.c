@@ -1,5 +1,5 @@
-#include "mango/manage/drag_drop.h"
-#include "mango/workspace_overview/workspace_overview_internal.h"
+#include "arcwm/manage/drag_drop.h"
+#include "arcwm/workspace_overview/workspace_overview_internal.h"
 
 bool wsov_create_drop_indicator(void) {
 	if (!wsov.root)
@@ -74,7 +74,7 @@ wsov_render_drag_group_bar(Client *c, const struct wlr_box *source_box,
 	double scale_x = (double)width / source_box->width;
 	double scale_y = (double)height / source_box->height;
 	double scale = fmin(scale_x, scale_y);
-	*bar_height = MANGO_MAX(1, (int)lround(config.group_bar_height * scale));
+	*bar_height = ARCWM_MAX(1, (int)lround(config.group_bar_height * scale));
 
 	struct wlr_box saved = c->animation.current;
 	c->animation.current = *source_box;
@@ -267,20 +267,20 @@ bool wsov_begin_drag_live(struct wsov_item *item, double cursor_x,
 								 : source_item->client->isfloating;
 	if (drag_was_floating) {
 		struct wlr_box source_box = wsov_item_display_box(source, source_item);
-		width = MANGO_MAX(1, source_box.width);
-		height = MANGO_MAX(1, source_box.height);
-		wsov.drag_grab_x = MANGO_MAX(0, MANGO_MIN(width - 1, wsov.drag_grab_x));
+		width = ARCWM_MAX(1, source_box.width);
+		height = ARCWM_MAX(1, source_box.height);
+		wsov.drag_grab_x = ARCWM_MAX(0, ARCWM_MIN(width - 1, wsov.drag_grab_x));
 		wsov.drag_grab_y =
-			MANGO_MAX(0, MANGO_MIN(height - 1, wsov.drag_grab_y));
+			ARCWM_MAX(0, ARCWM_MIN(height - 1, wsov.drag_grab_y));
 		x = cursor_x_local - wsov.drag_grab_x;
 		y = cursor_y_local - wsov.drag_grab_y;
 	} else {
 		struct wlr_box source_cell_box = wsov_cell_layout_box(source);
 		struct wlr_box source_display_box =
 			wsov_item_display_box(source, source_item);
-		int preview_max_width = MANGO_MAX(1, source_cell_box.width / 2);
-		int preview_max_height = MANGO_MAX(1, source_cell_box.height / 2);
-		height = MANGO_MIN(MANGO_MAX(1, source_display_box.height),
+		int preview_max_width = ARCWM_MAX(1, source_cell_box.width / 2);
+		int preview_max_height = ARCWM_MAX(1, source_cell_box.height / 2);
+		height = ARCWM_MIN(ARCWM_MAX(1, source_display_box.height),
 						   preview_max_height);
 		int source_width = source_item->workspace_geom.width > 0
 							   ? source_item->workspace_geom.width
@@ -290,12 +290,12 @@ bool wsov_begin_drag_live(struct wsov_item *item, double cursor_x,
 								: source_item->box.height;
 		if (source_width <= 0 || source_height <= 0)
 			return false;
-		width = MANGO_MAX(
+		width = ARCWM_MAX(
 			1, (int)lround((double)height * source_width / source_height));
 		if (width > preview_max_width) {
 			double preview_scale = (double)preview_max_width / width;
 			width = preview_max_width;
-			height = MANGO_MAX(1, (int)lround((double)height * preview_scale));
+			height = ARCWM_MAX(1, (int)lround((double)height * preview_scale));
 		}
 		wsov.drag_grab_x = width / 2;
 		wsov.drag_grab_y = height / 2;
@@ -553,8 +553,8 @@ void wsov_update_drop_indicator(double x, double y) {
 		wsov_refresh_target_selection();
 	}
 
-	int32_t width = MANGO_MAX(1, zone.width);
-	int32_t height = MANGO_MAX(1, zone.height);
+	int32_t width = ARCWM_MAX(1, zone.width);
+	int32_t height = ARCWM_MAX(1, zone.height);
 	wsov_place_rect_clipped(wsov.drop_fill, zone.x, zone.y, width, height,
 							true);
 	if (!wsov.drop_fill)
@@ -570,15 +570,15 @@ void wsov_update_drop_indicator(double x, double y) {
 void wsov_place_floating(Client *c, struct wsov_cell *cell) {
 	if (!c || !cell || !wsov.mon)
 		return;
-	int width = MANGO_MAX(64, c->float_geom.width > 0 ? c->float_geom.width
+	int width = ARCWM_MAX(64, c->float_geom.width > 0 ? c->float_geom.width
 													  : c->geom.width);
-	int height = MANGO_MAX(64, c->float_geom.height > 0 ? c->float_geom.height
+	int height = ARCWM_MAX(64, c->float_geom.height > 0 ? c->float_geom.height
 														: c->geom.height);
 	struct wlr_box cell_box = wsov_cell_layout_box(cell);
 	double scale_x = (double)wsov.mon->m.width /
-					 MANGO_MAX(1, cell_box.width - 2 * wsov_border_width());
+					 ARCWM_MAX(1, cell_box.width - 2 * wsov_border_width());
 	double scale_y = (double)wsov.mon->m.height /
-					 MANGO_MAX(1, cell_box.height - 2 * wsov_border_width());
+					 ARCWM_MAX(1, cell_box.height - 2 * wsov_border_width());
 	struct wsov_cell *camera_cell = wsov_cell_for_tag(wsov.camera_tag);
 	if (!camera_cell)
 		camera_cell = cell;
@@ -595,15 +595,15 @@ void wsov_place_floating(Client *c, struct wsov_cell *cell) {
 		camera_box.y + wsov_border_width() +
 		(final_viewport_y - camera_box.y - wsov_border_width()) * progress;
 	double viewport_w =
-		MANGO_MAX(1, camera_box.width - 2 * wsov_border_width());
+		ARCWM_MAX(1, camera_box.width - 2 * wsov_border_width());
 	double viewport_h =
-		MANGO_MAX(1, camera_box.height - 2 * wsov_border_width());
+		ARCWM_MAX(1, camera_box.height - 2 * wsov_border_width());
 	viewport_w += (wsov.mon->m.width - viewport_w) * progress;
 	viewport_h += (wsov.mon->m.height - viewport_h) * progress;
 	double camera_scale_x =
-		(double)wsov.mon->m.width / MANGO_MAX(1.0, viewport_w);
+		(double)wsov.mon->m.width / ARCWM_MAX(1.0, viewport_w);
 	double camera_scale_y =
-		(double)wsov.mon->m.height / MANGO_MAX(1.0, viewport_h);
+		(double)wsov.mon->m.height / ARCWM_MAX(1.0, viewport_h);
 	double preview_strip_x =
 		viewport_x + (double)wsov.drag_preview_x / camera_scale_x;
 	double preview_strip_y =
@@ -621,8 +621,8 @@ static struct wlr_box wsov_drop_animation_origin(const struct wsov_cell *cell) {
 	struct wlr_box origin = {
 		.x = wsov.mon->m.x + wsov.drag_preview_x,
 		.y = wsov.mon->m.y + wsov.drag_preview_y,
-		.width = MANGO_MAX(1, wsov.drag_width),
-		.height = MANGO_MAX(1, wsov.drag_height),
+		.width = ARCWM_MAX(1, wsov.drag_width),
+		.height = ARCWM_MAX(1, wsov.drag_height),
 	};
 	if (!cell || !wsov.mon)
 		return origin;
@@ -634,8 +634,8 @@ static struct wlr_box wsov_drop_animation_origin(const struct wsov_cell *cell) {
 
 	int border = wsov_border_width();
 	struct wlr_box cell_box = wsov_cell_layout_box(cell);
-	double content_w = MANGO_MAX(1, cell_box.width - 2 * border);
-	double content_h = MANGO_MAX(1, cell_box.height - 2 * border);
+	double content_w = ARCWM_MAX(1, cell_box.width - 2 * border);
+	double content_h = ARCWM_MAX(1, cell_box.height - 2 * border);
 	double scale_x = (double)wsov.mon->m.width / content_w;
 	double scale_y = (double)wsov.mon->m.height / content_h;
 	double preview_strip_x = view.x + wsov.drag_preview_x / view.scale_x;
@@ -644,8 +644,8 @@ static struct wlr_box wsov_drop_animation_origin(const struct wsov_cell *cell) {
 	double content_y = preview_strip_y - cell_box.y - border;
 	origin.x = wsov.mon->m.x + (int)lround(content_x * scale_x);
 	origin.y = wsov.mon->m.y + (int)lround(content_y * scale_y);
-	origin.width = MANGO_MAX(1, (int)lround(wsov.drag_width * scale_x));
-	origin.height = MANGO_MAX(1, (int)lround(wsov.drag_height * scale_y));
+	origin.width = ARCWM_MAX(1, (int)lround(wsov.drag_width * scale_x));
+	origin.height = ARCWM_MAX(1, (int)lround(wsov.drag_height * scale_y));
 	return origin;
 }
 
@@ -906,7 +906,7 @@ static bool wsov_move_drag_live_to_cell(struct wsov_cell *source,
 	int client_capacity = target->live_client_capacity;
 	if (target->live_client_count + move_client_count > client_capacity) {
 		client_capacity =
-			MANGO_MAX(8, client_capacity ? client_capacity * 2 : 8);
+			ARCWM_MAX(8, client_capacity ? client_capacity * 2 : 8);
 		while (target->live_client_count + move_client_count > client_capacity)
 			client_capacity *= 2;
 		struct wsov_live_client *clients =
@@ -920,7 +920,7 @@ static bool wsov_move_drag_live_to_cell(struct wsov_cell *source,
 	int surface_capacity = target->live_surface_capacity;
 	if (target->live_surface_count + move_surface_count > surface_capacity) {
 		surface_capacity =
-			MANGO_MAX(8, surface_capacity ? surface_capacity * 2 : 8);
+			ARCWM_MAX(8, surface_capacity ? surface_capacity * 2 : 8);
 		while (target->live_surface_count + move_surface_count >
 			   surface_capacity)
 			surface_capacity *= 2;
@@ -1035,8 +1035,8 @@ static bool wsov_transfer_drag_to_monitor(struct wsov_state *source,
 		target->mon->m.x + (int32_t)lround((c->geom.x - old_x) * scale_x);
 	c->geom.y =
 		target->mon->m.y + (int32_t)lround((c->geom.y - old_y) * scale_y);
-	c->geom.width = MANGO_MAX(1, (int32_t)lround(c->geom.width * scale_x));
-	c->geom.height = MANGO_MAX(1, (int32_t)lround(c->geom.height * scale_y));
+	c->geom.width = ARCWM_MAX(1, (int32_t)lround(c->geom.width * scale_x));
+	c->geom.height = ARCWM_MAX(1, (int32_t)lround(c->geom.height * scale_y));
 	if (was_floating && old_width > 0 && old_height > 0 && oldmon &&
 		oldmon->m.width > 0 && oldmon->m.height > 0) {
 		c->float_geom.width = (int32_t)lround((double)old_width * scale_x);
