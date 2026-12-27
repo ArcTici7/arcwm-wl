@@ -246,18 +246,6 @@ int32_t parse_direction(const char *str) {
 	}
 }
 
-int32_t parse_gesture_direction(const char *str) {
-	int32_t direction = parse_direction(str);
-	if (direction != UNDIR)
-		return direction;
-
-	if (strcasecmp(str, "inward") == 0)
-		return PINCH_INWARD;
-	if (strcasecmp(str, "outward") == 0)
-		return PINCH_OUTWARD;
-
-	return UNDIR;
-}
 
 int32_t parse_monitor_arg(const char *str) {
 	int32_t dir = parse_direction(str);

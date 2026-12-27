@@ -105,7 +105,6 @@ struct wlr_pointer_button_event;
 struct wlr_pointer_constraint_v1;
 struct wlr_pointer_constraints_v1;
 struct wlr_pointer_gestures_v1;
-struct wlr_pointer_swipe_end_event;
 struct wlr_relative_pointer_manager_v1;
 struct wlr_renderer;
 struct wlr_scene;

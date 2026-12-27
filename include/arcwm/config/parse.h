@@ -319,19 +319,6 @@ typedef struct {
 } AxisBinding;
 
 typedef struct {
-	uint32_t mod;
-	uint32_t motion;
-	uint32_t fingers_count;
-	int32_t (*func)(const Arg *);
-	Arg arg;
-	char mode[28];
-	bool iscommonmode;
-	bool isdefaultmode;
-	int line_number;
-	int file_index;
-} GestureBinding;
-
-typedef struct {
 	enum wlr_switch_type type;
 	enum wlr_switch_state state;
 } SwitchAction;
@@ -419,11 +406,6 @@ typedef struct {
 	int32_t enable_floating_snap;
 	int32_t float_full_to_top;
 	int32_t drag_tile_to_tile;
-	uint32_t swipe_min_threshold;
-	int32_t gesture_live;
-	uint32_t gesture_swipe_distance;
-	double gesture_swipe_cancel_ratio;
-	double gesture_swipe_min_speed_to_force;
 	float focused_opacity;
 	float unfocused_opacity;
 	float *scroller_proportion_preset;
@@ -607,8 +589,6 @@ typedef struct {
 	SwitchBinding *switch_bindings;
 	int32_t switch_bindings_count;
 
-	GestureBinding *gesture_bindings;
-	int32_t gesture_bindings_count;
 
 	ConfigEnv **env;
 	int32_t env_count;
@@ -698,7 +678,6 @@ int32_t parse_circle_direction(const char *str);
 
 int32_t parse_direction(const char *str);
 
-int32_t parse_gesture_direction(const char *str);
 
 int32_t parse_monitor_arg(const char *str);
 
@@ -736,7 +715,6 @@ bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
 
-bool check_gesture_binding_conflicts(Config *config);
 
 void free_circle_layout(Config *config);
 

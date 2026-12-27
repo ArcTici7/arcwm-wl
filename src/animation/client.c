@@ -236,7 +236,7 @@ bool client_animations_enabled(const Client *c) {
 		return false;
 	if (config.animations)
 		return true;
-	return client_gesture_driven(c);
+	return false;
 }
 
 bool client_is_ignore_output_clip(Client *c) {
@@ -915,7 +915,7 @@ struct ivec2 clip_to_hide(Client *c, struct wlr_box *clip_box,
 		c->is_clip_to_hide = true;
 		client_update_visibility(c);
 	} else if (c->is_clip_to_hide &&
-			   (VISIBLEON(c, c->mon) || client_gesture_driven(c))) {
+			   (VISIBLEON(c, c->mon))) {
 		c->is_clip_to_hide = false;
 		client_update_visibility(c);
 	}
@@ -2527,10 +2527,6 @@ bool client_draw_frame(Client *c) {
 		need_next_tick = force_render || need_next_tick;
 	}
 
-	if (server.gesture_drive_active && c->mon == server.gesture_drive_mon &&
-		c->animation.running && c->need_output_flush) {
-		return client_set_focus_opacity(c);
-	}
 
 	if (!c->need_output_flush)
 		return client_set_focus_opacity(c) || need_next_tick;

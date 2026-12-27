@@ -397,16 +397,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->float_full_to_top = atoi(value);
 	} else if (strcmp(key, "drag_tile_to_tile") == 0) {
 		config->drag_tile_to_tile = atoi(value);
-	} else if (strcmp(key, "swipe_min_threshold") == 0) {
-		config->swipe_min_threshold = atoi(value);
-	} else if (strcmp(key, "gesture_live") == 0) {
-		config->gesture_live = atoi(value);
-	} else if (strcmp(key, "gesture_swipe_distance") == 0) {
-		config->gesture_swipe_distance = atoi(value);
-	} else if (strcmp(key, "gesture_swipe_cancel_ratio") == 0) {
-		config->gesture_swipe_cancel_ratio = atof(value);
-	} else if (strcmp(key, "gesture_swipe_min_speed_to_force") == 0) {
-		config->gesture_swipe_min_speed_to_force = atof(value);
 	} else if (strcmp(key, "focused_opacity") == 0) {
 		config->focused_opacity = atof(value);
 	} else if (strcmp(key, "unfocused_opacity") == 0) {
@@ -2418,100 +2408,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			config->switch_bindings_count++;
 		}
 
-	} else if (strncmp(key, "gesturebind", 11) == 0) {
-		config->gesture_bindings = realloc(
-			config->gesture_bindings,
-			(config->gesture_bindings_count + 1) * sizeof(GestureBinding));
-		if (!config->gesture_bindings) {
-			arcwm_error(false, WLR_ERROR,
-						"Failed to allocate "
-						"memory for axis gesturebind\n");
-			return false;
-		}
-
-		GestureBinding *binding =
-			&config->gesture_bindings[config->gesture_bindings_count];
-		memset(binding, 0, sizeof(GestureBinding));
-		set_binding_keymode(config, binding->mode, &binding->iscommonmode,
-							&binding->isdefaultmode);
-		binding->line_number = line_number;
-		binding->file_index = config_current_file_index();
-
-		char mod_str[256], motion_str[256], fingers_count_str[256],
-			func_name[256], arg_value[256] = "0\0", arg_value2[256] = "0\0",
-							arg_value3[256] = "0\0", arg_value4[256] = "0\0",
-							arg_value5[256] = "0\0";
-		if (sscanf(value,
-				   "%255[^,],%255[^,],%255[^,],%255[^,],%255[^,],%255[^"
-				   ",],%255["
-				   "^,],%255[^,],%255[^\n]",
-				   mod_str, motion_str, fingers_count_str, func_name, arg_value,
-				   arg_value2, arg_value3, arg_value4, arg_value5) < 4) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid gesturebind "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		}
-
-		trim_whitespace(mod_str);
-		trim_whitespace(motion_str);
-		trim_whitespace(fingers_count_str);
-		trim_whitespace(func_name);
-		trim_whitespace(arg_value);
-		trim_whitespace(arg_value2);
-		trim_whitespace(arg_value3);
-		trim_whitespace(arg_value4);
-		trim_whitespace(arg_value5);
-
-		binding->mod = parse_mod(mod_str);
-		binding->motion = parse_gesture_direction(motion_str);
-		binding->fingers_count = atoi(fingers_count_str);
-		if (binding->motion == UNDIR) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid gesturebind direction: "
-						"\033[1m\033[31m%s\033[0m\n",
-						motion_str);
-			return false;
-		}
-		binding->arg.i = 0;
-		binding->arg.i2 = 0;
-		binding->arg.f = 0.0f;
-		binding->arg.f2 = 0.0f;
-		binding->arg.ui = 0;
-		binding->arg.ui2 = 0;
-		binding->arg.v = NULL;
-		binding->arg.v2 = NULL;
-		binding->arg.v3 = NULL;
-		binding->arg.tc = NULL;
-		binding->func =
-			parse_func_name(func_name, &binding->arg, arg_value, arg_value2,
-							arg_value3, arg_value4, arg_value5);
-
-		if (!binding->func || binding->mod == UINT32_MAX) {
-			if (binding->arg.v) {
-				free(binding->arg.v);
-				binding->arg.v = NULL;
-			}
-			if (binding->arg.v2) {
-				free(binding->arg.v2);
-				binding->arg.v2 = NULL;
-			}
-			if (binding->arg.v3) {
-				free(binding->arg.v3);
-				binding->arg.v3 = NULL;
-			}
-			if (!binding->func)
-				arcwm_error(false, WLR_ERROR,
-							"Unknown "
-							"dispatch in "
-							"axisbind: \033[1m\033[31m%s\033[0m\n",
-							func_name);
-			return false;
-		} else {
-			config->gesture_bindings_count++;
-		}
-
 	} else if (strncmp(key, "source_optional", 15) == 0) {
 		parse_config_file(config, value, false);
 	} else if (strncmp(key, "source", 6) == 0) {
@@ -2635,11 +2531,6 @@ void set_value_default() {
 	config.drag_tile_to_tile = 1;
 	config.enable_floating_snap = 0;
 	config.float_full_to_top = 0;
-	config.swipe_min_threshold = 1;
-	config.gesture_live = 1;
-	config.gesture_swipe_distance = 300;
-	config.gesture_swipe_cancel_ratio = 0.5;
-	config.gesture_swipe_min_speed_to_force = 10;
 
 
 	config.borderpx = 4;
@@ -3038,16 +2929,6 @@ void override_config(void) {
 	config.drag_lock = CLAMP_INT(config.drag_lock, 0, 1);
 	config.trackpad_natural_scrolling =
 		CLAMP_INT(config.trackpad_natural_scrolling, 0, 1);
-	config.swipe_min_threshold = CLAMP_INT(config.swipe_min_threshold, 1, 1000);
-	config.gesture_live = CLAMP_INT(config.gesture_live, 0, 1);
-	config.gesture_swipe_distance =
-		CLAMP_INT(config.gesture_swipe_distance, 32, 4096);
-	if (config.gesture_swipe_cancel_ratio < 0.05)
-		config.gesture_swipe_cancel_ratio = 0.05;
-	if (config.gesture_swipe_cancel_ratio > 0.95)
-		config.gesture_swipe_cancel_ratio = 0.95;
-	if (config.gesture_swipe_min_speed_to_force < 0)
-		config.gesture_swipe_min_speed_to_force = 0;
 	config.mouse_natural_scrolling =
 		CLAMP_INT(config.mouse_natural_scrolling, 0, 1);
 	config.mouse_accel_profile = CLAMP_INT(config.mouse_accel_profile, 0, 2);

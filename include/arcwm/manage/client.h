@@ -496,7 +496,6 @@ bool client_is_group_member(const Client *c);
 Client *client_chain_head(Client *c, size_t prev_off);
 void client_chain_unlink(Client *c, size_t prev_off, size_t next_off);
 
-bool client_gesture_driven(const Client *c);
 bool client_should_visible(Client *c);
 void client_update_visibility(Client *c);
 void arcwm_surface_frame_done(struct wlr_surface *surface, int sx, int sy,

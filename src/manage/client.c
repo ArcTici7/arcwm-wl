@@ -4460,10 +4460,6 @@ void client_tile_resize(Client *c, struct wlr_box geo, int32_t interact) {
 
 uint32_t generate_client_id(void) { return ++server.next_client_id; }
 
-bool client_gesture_driven(const Client *c) {
-	return server.gesture_drive_active && c &&
-		   c->mon == server.gesture_drive_mon;
-}
 
 /* Single place judging whether a window's nodes should be enabled.
  * Each flag below is owned by the mechanism that sets it; this only reads. */
@@ -4499,10 +4495,6 @@ bool client_should_visible(Client *c) {
 		return false;
 
 	if (c->animation.tagouting)
-		return true;
-
-	if (client_gesture_driven(c) &&
-		(c->animation.tagining || c->animation.tagouting))
 		return true;
 
 	return c->tag_visible;

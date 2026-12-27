@@ -145,7 +145,6 @@ trackpad_natural_scrolling = 0
 trackpad_disable_while_typing = 1
 trackpad_left_handed = 0
 trackpad_middle_button_emulation = 0
-swipe_min_threshold = 1
 
 # mouse
 # need relogin to make it apply
@@ -293,21 +292,6 @@ overlay_color = 0x14a57cff
 # Axis Bindings
 "SUPER+UP" = "viewtoleft_have_client"
 "SUPER+DOWN" = "viewtoright_have_client"
-
-[gesturebind.default]
-
-# Gesture Bindings
-"none+left+3" = "focusdir,left"
-"none+right+3" = "focusdir,right"
-"none+up+3" = "focusdir,up"
-"none+down+3" = "focusdir,down"
-"none+right+4" = "viewprev_have_client"
-"none+left+4" = "viewnext_have_client"
-"none+up+4" = "enterworkspaceoverview"
-"none+down+4" = "leaveworkspaceoverview"
-
-# layout support:
-# tile,scroller,grid,deck,monocle,center_tile,vertical_tile,vertical_scroller
 
 [[rule.tag_rule]]
 id = 1

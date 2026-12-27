@@ -449,8 +449,6 @@ handle_cursor_axis(struct wl_listener *listener, void *data) {
 						// client.
 			}
 		}
-	} else if (pointer_process_trackpad_axis(event)) {
-		return;
 	}
 
 	target_scroll_factor =
@@ -1614,10 +1612,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
 	if (event->pointer && check_trackpad_disabled(event->pointer)) {
-		return true;
-	}
-
-	if (trackpad_gesture_drag_active()) {
 		return true;
 	}
 
